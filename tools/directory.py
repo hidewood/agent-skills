@@ -36,8 +36,9 @@ def inventory(folder):
                 raise ValueError("Unexpected link inside skill")
             if file.is_file() and file.suffix.lower() in {".md",".py",".json",".sh",".ps1",".js",".ts",".yaml",".yml"}:
                 files.append(relative.as_posix())
+        # Path ordering differs on Windows and Linux. Sort portable POSIX strings.
         records.append(dict(id=ident,title=title,category=category,description=meta["description"].strip(),
-                            aliases=aliases,files=files))
+                            aliases=aliases,files=sorted(files)))
     return records
 
 

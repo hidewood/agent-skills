@@ -28,7 +28,10 @@ class Workflows(unittest.TestCase):
 
     def test_package(self):
         self.assertEqual(check(SKILLS)["errors"],[])
-        self.assertEqual(json.loads((ROOT/"catalog.json").read_text("utf8")),inventory(SKILLS))
+        records=inventory(SKILLS)
+        self.assertEqual(json.loads((ROOT/"catalog.json").read_text("utf8")),records)
+        for record in records:
+            self.assertEqual(record["files"],sorted(record["files"]))
 
     def test_new_skill_appears(self):
         folder=self.root/"example"
