@@ -13,7 +13,7 @@ from replace_mix import execute, inspect, seconds
 
 HERE = Path(__file__).resolve().parent
 SIZES = {"wide":(1280,720), "tall":(720,1280)}
-TOOLS = {"analyze": HERE / "analyze.py", "plan": HERE / "plan.py",
+TOOLS = {"lesson": HERE / "lesson.py", "analyze": HERE / "analyze.py", "plan": HERE / "plan.py",
          "voice": HERE.parents[1] / "voice-production/scripts/voice.py",
          "mix": HERE / "mix_slots.py", "replace": HERE / "replace_mix.py"}
 
@@ -99,7 +99,7 @@ def produce(source, directory, layout):
 def main():
     if len(sys.argv)>1 and sys.argv[1] in TOOLS:
         raise SystemExit(subprocess.call([sys.executable,str(TOOLS[sys.argv[1]]),*sys.argv[2:]]))
-    parser = argparse.ArgumentParser(description=__doc__, epilog="Additional commands: analyze, plan, voice, mix, replace. Use COMMAND --help for their inputs.")
+    parser = argparse.ArgumentParser(description=__doc__, epilog="Additional commands: analyze, plan, voice, mix, replace, lesson. Use COMMAND --help for their inputs.")
     commands = parser.add_subparsers(dest="action",required=True)
     qa = commands.add_parser("qa")
     qa.add_argument("video",type=Path)

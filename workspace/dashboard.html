@@ -1,0 +1,71 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>AgentWorkspace · 本机工作台</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f6f2;color:#192d30;font:15px/1.6 'Microsoft YaHei',system-ui,sans-serif}
+header,main{max-width:1340px;margin:auto;padding:18px 4vw}header,.spread,nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{padding-top:28px}header strong{font:700 20px system-ui}header i{display:inline-block;border-radius:7px;background:#bbe467;color:#132d2d;font: bold 19px monospace;padding:5px 8px;margin-right:11px}
+h1,h2,p{margin:0}h1{font-size:26px}h2{font-size:18px}small,.sub{color:#667779;font-size:13px}
+.panel{padding:26px;background:#142f31;color:#fff;border-radius:18px;margin-bottom:25px}
+.panel small{color:#acc9c2}.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:16px;margin-top:20px}
+.tiles b{display:block;font:600 27px/1.45 system-ui;font-variant-numeric:tabular-nums;color:#dcf5a8}
+input,select,button{padding:9px 15px;font:inherit;color:inherit;border:1px solid #d9e1de;background:#fff;border-radius:9px;max-width:100%}
+button{cursor:pointer;font-weight:600}button.on{background:#173c3e;color:white}button:hover{border-color:#176459}
+nav{justify-content:flex-start;gap:7px}#list{margin-top:18px}article{background:#fff;border:1px solid #e0e7e4;border-radius:12px;padding:18px 22px;margin:9px 0;overflow-wrap:anywhere}
+details{margin-top:8px}summary{cursor:pointer;color:#397067}code{font-size:13px;color:#497678}
+.badge{padding:4px 11px;background:#e5eeef;color:#2f535b;font-size:13px;border-radius:99px}.approved{background:#e3f5dc;color:#2c6835}.failed,.rejected{background:#ffeae1;color:#9a3b18}.needs_review{color:#7e580e;background:#fff1cf}
+.skillgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(305px,100%),1fr));gap:12px}
+.skillgrid article{margin:0}.skillgrid p{margin:12px 0}article small{display:block;margin-top:8px}footer{padding:28px 0}
+</style>
+<header><strong><i>↗</i>AgentWorkspace</strong><small id="stamp"></small></header>
+<main><div class="panel"><div class="spread"><h1>本机工作台</h1><small id="summary"></small></div><div class="tiles" id="tiles"></div></div>
+<div class="spread"><nav id="tabs"></nav><div class="spread"><select id="filter" aria-label="状态"></select><input id="q" placeholder="搜索项目、技能或任务"></div></div>
+<section id="list"></section><footer class="sub">本机快照 · 调用 dispatch_dashboard 或运行 python insights.py dashboard 可刷新。仅汇总本机调度器记录，未配置单价时不估算费用。</footer>
+</main>
+<script>
+const data=/*PAYLOAD*/, $=id=>document.getElementById(id), S=data.stats;
+const statuses={queued:'排队',waiting:'等待资源',running:'执行中',approved:'已通过',failed:'执行失败',cancelled:'已取消',rejected:'退回',needs_review:'待复核'};
+const format=d=>new Date(d).toLocaleString('zh-CN',{hour12:false});
+function node(parent,tag,text='',cls=''){const n=document.createElement(tag);n.className=cls;n.textContent=text;parent.append(n);return n}
+$('stamp').textContent='最近任务更新  '+(data.jobs.length?format(data.jobs[0].updated):'暂无记录');
+$('summary').textContent='重试任务 '+S.retried+' 个 · 重试率 '+(100*S.retry_rate).toFixed(1)+'% · 退回 '+S.rejected+' 个';
+for(const [key,value] of [['任务总数',S.total],['通过 / 待复核 / 失败',S.approved+' / '+S.review+' / '+S.failed],['步骤累计用时',S.seconds+' s'],['模型调用',S.calls],['输入 / 输出 token',S.input+' / '+S.output],['预估费用',S.fee===null?'未计价':S.currency+' '+S.fee]]){
+ const t=node($('tiles'),'div');node(t,'small',key);node(t,'b',value)
+}
+let tab=0;
+for(const [i,t] of ['任务记录','技能目录 · '+data.skills.length,'调度规则','项目记忆'].entries()){
+ const b=node($('tabs'),'button',t);b.onclick=()=>{tab=i;$('q').value='';render()}
+}
+for(const [k,v] of Object.entries({'':'全部状态',...statuses})){const o=node($('filter'),'option',v);o.value=k}
+function render(){
+ const l=$('list');l.replaceChildren();l.className=tab===1?'skillgrid':'';
+ Array.from($('tabs').children).forEach((b,i)=>b.classList.toggle('on',tab===i));
+ $('filter').hidden=tab!==0;
+ const match=x=>JSON.stringify(x).toLowerCase().includes($('q').value.trim().toLowerCase());
+ if(tab===0)for(const j of data.jobs){
+  if(!match(j)||$('filter').value&&j.status!==$('filter').value)continue;
+  const a=node(l,'article'),row=node(a,'div','','spread');node(row,'h2',j.goal);node(row,'span',statuses[j.status],'badge '+j.status);
+  node(a,'code',j.project+' / '+j.job);
+  node(a,'small',format(j.updated)+'　·　'+j.seconds+' 秒　·　'+j.calls.length+' 次模型尝试　·　重试 '+j.retries+' 次');
+  if(j.calls.length){
+   let d=node(a,'details');node(d,'summary','查看模型记录');
+   for(const c of j.calls)node(d,'p',c.client+' / '+(c.requested||'未回报')+'　输入 '+(c.input??'未知')+'　输出 '+(c.output??'未知')+'　缓存读取 '+c.cache_read)
+  }
+ }
+ if(tab===1)for(const s of data.skills.filter(match)){
+  const a=node(l,'article');node(a,'small',s.category+' · '+s.sources+' 处来源');node(a,'h2',s.title);node(a,'code',s.id);node(a,'p',s.description);
+  node(a,'small',s.actions.length?'已登记动作　'+s.actions.join(' · '):'已发现 · 未授予调度执行权限')
+ }
+ if(tab===2)for(const [p,items] of Object.entries(data.routes))for(const [i,s] of Object.entries(items)){
+  if(!match([p,i,s]))continue;
+  const a=node(l,'article');node(a,'code',p+' / '+i);node(a,'h2',s.actions.join(' → '));node(a,'p',s.why)
+ }
+ if(tab===3)for(const [p,m] of Object.entries(data.memory)){
+  if(!match([p,m]))continue;const a=node(l,'article');node(a,'h2',p);
+  for(const row of m.decisions){node(a,'small',format(row.time)+'　·　长期约定');node(a,'p',row.note)}
+  for(const row of m.reviews){node(a,'small',row.id+'　·　'+statuses[row.status]);node(a,'p',row.note)}
+ }
+ if(!l.children.length)node(l,'article','没有匹配的记录。')
+}
+$('q').oninput=render;$('filter').onchange=render;render()
+</script></html>

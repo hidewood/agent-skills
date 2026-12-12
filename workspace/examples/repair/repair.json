@@ -1,0 +1,15 @@
+{
+  "files": [
+    "capacity.py",
+    "test_capacity.py"
+  ],
+  "edits": [
+    {
+      "file": "capacity.py",
+      "before": "return length // (piece + gap)",
+      "after": "return (length + gap) // (piece + gap)"
+    }
+  ],
+  "suite": "test_capacity.py",
+  "require_red": true
+}

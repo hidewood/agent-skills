@@ -1,0 +1,46 @@
+{
+  "skills": {
+    "check": {
+      "actions": [
+        "audit",
+        "regress",
+        "whitespace"
+      ],
+      "why": "按顺序执行结构与回归检查，不调用模型"
+    }
+  },
+  "engineering": {
+    "calculate": {
+      "actions": [
+        "stock"
+      ],
+      "why": "变量范围校验与本地精确计算"
+    },
+    "fix": {
+      "actions": [
+        "repair"
+      ],
+      "why": "只在独立副本试验登记的修改"
+    },
+    "draft": {
+      "actions": [
+        "claude"
+      ],
+      "why": "单轮文本草案，等待复核"
+    },
+    "extract": {
+      "actions": [
+        "harness"
+      ],
+      "why": "只读模式整理给定文本"
+    }
+  },
+  "dispatcher": {
+    "test": {
+      "actions": [
+        "tests"
+      ],
+      "why": "无需模型的离线测试"
+    }
+  }
+}

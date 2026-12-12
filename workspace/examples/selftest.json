@@ -1,0 +1,12 @@
+{
+  "id": "dispatcher-check-02",
+  "project": "dispatcher",
+  "goal": "验证本地调度器行为，不调用模型",
+  "acceptance": "所有本机单元测试通过",
+  "steps": [
+    {
+      "id": "tests",
+      "action": "tests"
+    }
+  ]
+}

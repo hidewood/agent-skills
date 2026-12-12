@@ -1,0 +1,29 @@
+{
+  "id": "engineering-flash-01",
+  "project": "engineering",
+  "goal": "验证两套客户端对工程边界条件的处理和独立数值验收",
+  "allow_model": true,
+  "acceptance": "给定棒料长度 L、零件长度 P 和相邻零件之间的损耗 K，每组最大件数与本机独立枚举结果一致。两组共 8 条，严格按指定顺序。",
+  "steps": [
+    {
+      "id": "nominal",
+      "action": "claude",
+      "output": "json",
+      "instruction": "For a bar of length L, produce as many length P parts as possible, with gap K between adjacent parts only. No gap at either end. Compute maximum count for each (L,P,K) in order: (1000,200,0), (1000,200,3), (1012,200,3), (1011,200,3). Return ONLY a JSON array of four integer counts."
+    },
+    {
+      "id": "edges",
+      "action": "harness",
+      "output": "json",
+      "instruction": "For a bar of length L, produce as many length P parts as possible, with gap K between adjacent parts only. No gap at either end. Compute maximum count for each (L,P,K) in order: (99,100,5), (100,100,5), (205,100,5), (204,100,5). Return ONLY a JSON array of four integer counts."
+    },
+    {
+      "id": "verify",
+      "action": "verify",
+      "needs": [
+        "nominal",
+        "edges"
+      ]
+    }
+  ]
+}

@@ -1,9 +1,11 @@
 ---
 name: fitness-video-production
-description: 从健身原片和参考片剪出有同期声、解说与动作要点的横竖版视频，或为已有成片更换配音。
+description: 从健身原片剪出有同期声、解说与动作要点的横竖版视频，制作随动作移动的圈注和可点击讲解，或为已有成片更换配音。
 ---
 
 # 健身教学剪辑
+
+需要圈注、局部放大、逐帧编辑或观众点击回看时，读 [交互讲解](references/lesson.md)。
 
 已有剪辑清单时运行 `python scripts/fitness.py produce shotlist.json 新目录`，同时输出两种画幅和 QA 报告。运行 `python scripts/fitness.py schema` 查命令。先读 [自动化接口](references/commands.md) 选择分析、规划、配音或混音入口。
 

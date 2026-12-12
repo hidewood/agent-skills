@@ -1,0 +1,17 @@
+{
+  "id": "stock-6000-01",
+  "project": "engineering",
+  "goal": "本机参数化下料计算",
+  "acceptance": "仅计算相邻件间损耗。零件总长、间隙和余量之和等于原长，不能再多容纳一件。",
+  "steps": [
+    {
+      "id": "capacity",
+      "action": "stock",
+      "options": {
+        "length_mm": 6000,
+        "piece_mm": 1180,
+        "gap_mm": 3
+      }
+    }
+  ]
+}

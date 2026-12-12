@@ -1,0 +1,12 @@
+{
+  "id": "repair-isolation-03",
+  "project": "engineering",
+  "goal": "在独立副本内修正棒料损耗边界样例",
+  "acceptance": "原始测试失败，补丁可应用，修改后同组测试通过，源文件哈希不变",
+  "steps": [
+    {
+      "id": "candidate",
+      "action": "repair"
+    }
+  ]
+}

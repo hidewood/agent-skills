@@ -1,0 +1,26 @@
+{
+  "id": "skills-check-01",
+  "project": "skills",
+  "goal": "验证公共技能库可用性",
+  "acceptance": "技能结构审计、行为回归和 Git 空白检查均通过",
+  "steps": [
+    {
+      "id": "audit",
+      "action": "audit"
+    },
+    {
+      "id": "regression",
+      "action": "regress",
+      "needs": [
+        "audit"
+      ]
+    },
+    {
+      "id": "diff",
+      "action": "whitespace",
+      "needs": [
+        "regression"
+      ]
+    }
+  ]
+}

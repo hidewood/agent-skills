@@ -1,0 +1,162 @@
+{
+  "skills": {
+    "root": "..",
+    "actions": {
+      "audit": {
+        "description": "检查共享技能目录和脚本",
+        "skill": "skill-auditor",
+        "argv": [
+          "{python}",
+          "-X",
+          "utf8",
+          "skills/skill-auditor/scripts/audit.py",
+          "check"
+        ],
+        "watch": [
+          "skills/skill-auditor/scripts/audit.py"
+        ],
+        "timeout": 60,
+        "json": true
+      },
+      "regress": {
+        "description": "在共享技能仓库运行单元测试",
+        "argv": [
+          "{python}",
+          "-X",
+          "utf8",
+          "-m",
+          "unittest",
+          "discover",
+          "-s",
+          "evals",
+          "-v"
+        ],
+        "watch": [
+          "evals/test_workflows.py"
+        ],
+        "timeout": 180
+      },
+      "whitespace": {
+        "description": "检查未暂存的 Git 改动",
+        "argv": [
+          "git",
+          "diff",
+          "--check"
+        ],
+        "timeout": 30
+      }
+    }
+  },
+  "engineering": {
+    "root": "examples/engineering",
+    "models": [],
+    "actions": {
+      "repair": {
+        "description": "在副本中应用已审核的示例补丁并回归",
+        "argv": [
+          "{python}",
+          "-X",
+          "utf8",
+          "{home}/isolate.py",
+          "../repair/repair.json",
+          "{out}"
+        ],
+        "watch": [
+          "../../isolate.py",
+          "../repair/repair.json",
+          "../repair/capacity.py",
+          "../repair/test_capacity.py"
+        ],
+        "artifacts": [
+          "change.patch",
+          "baseline.log",
+          "candidate.log",
+          "snapshot/capacity.py",
+          "snapshot/test_capacity.py"
+        ],
+        "json": true,
+        "timeout": 150
+      },
+      "stock": {
+        "description": "按毫米计算单根棒料同尺寸件的最大件数和余量，只计相邻件之间的损耗",
+        "options": {
+          "length_mm": {
+            "type": "integer",
+            "min": 1,
+            "max": 10000000
+          },
+          "piece_mm": {
+            "type": "integer",
+            "min": 1,
+            "max": 10000000
+          },
+          "gap_mm": {
+            "type": "integer",
+            "min": 0,
+            "max": 100000
+          }
+        },
+        "argv": [
+          "{python}",
+          "-X",
+          "utf8",
+          "stock.py",
+          "{length_mm}",
+          "{piece_mm}",
+          "{gap_mm}"
+        ],
+        "watch": [
+          "stock.py"
+        ],
+        "json": true,
+        "timeout": 15
+      },
+      "verify": {
+        "description": "用独立枚举法核对两个客户端生成的下料边界样例",
+        "argv": [
+          "{python}",
+          "-X",
+          "utf8",
+          "verify.py",
+          "{inputs}"
+        ],
+        "watch": [
+          "verify.py"
+        ],
+        "json": true,
+        "timeout": 20
+      }
+    }
+  },
+  "dispatcher": {
+    "root": ".",
+    "actions": {
+      "tests": {
+        "description": "调度器单元测试（离线）",
+        "argv": [
+          "{python}",
+          "-X",
+          "utf8",
+          "-m",
+          "unittest",
+          "discover",
+          "-s",
+          "tests",
+          "-v"
+        ],
+        "watch": [
+          "dispatch.py",
+          "runner.py",
+          "host.py",
+          "plan.py",
+          "tests/test_dispatch.py",
+          "insights.py",
+          "tests/test_insights.py",
+          "isolate.py",
+          "remote_status.py"
+        ],
+        "timeout": 120
+      }
+    }
+  }
+}

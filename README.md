@@ -4,6 +4,14 @@
 
 剪辑健身视频、制作中文配音、维护笔记与博客，或核对论文改稿。每个技能有独立的调用名和操作说明。可直接在 Agent 中用中文描述任务，或指定目录中的英文调用名。
 
+### 本机工具
+
+| 入口 | 可以完成的工作 |
+| --- | --- |
+| [AgentWorkspace 调度器](workspace/) | 预检任务、调用登记的技能、在独立目录复现补丁、记录验收与用量 |
+| [交互视频与标记编辑器](skills/fitness-video-production/references/lesson.md) | 跟随动作画圈、局部放大、分段复习、拖动关键点，导出横竖版视频 |
+| [本地工作台](workspace/README.md#工作台与项目记忆) | 检索技能、筛选任务、查看估算用量和项目决策。运行记录仅保存在本机 |
+
 <!-- SKILLS:BEGIN -->
 
 **7 个可安装技能** · Codex · DeepSeek Harness · Claude Code
@@ -12,7 +20,7 @@
 
 技能与调用名 | 什么时候用 | 包含内容
 --- | --- | ---
-**[健身视频剪辑](skills/fitness-video-production/SKILL.md)**<br><code>fitness-video-production</code> | 从健身原片和参考片剪出有同期声、解说与动作要点的横竖版视频，或为已有成片更换配音。 | [6 个脚本](skills/fitness-video-production/scripts/)<br>[4 个参考](skills/fitness-video-production/references/)
+**[健身视频剪辑](skills/fitness-video-production/SKILL.md)**<br><code>fitness-video-production</code> | 从健身原片剪出有同期声、解说与动作要点的横竖版视频，制作随动作移动的圈注和可点击讲解，或为已有成片更换配音。 | [10 个脚本](skills/fitness-video-production/scripts/)<br>[5 个参考](skills/fitness-video-production/references/)
 **[旁白配音](skills/voice-production/SKILL.md)**<br><code>voice-production</code> | 从已授权干声创建本地音色，按文稿或指定的旁白时间槽合成中文配音。已有视频的混音与封装交给 fitness-video-production。 | [1 个脚本](skills/voice-production/scripts/)<br>[1 个参考](skills/voice-production/references/)
 
 ### 知识
@@ -63,11 +71,16 @@
 - [SKILL.md](skills/fitness-video-production/SKILL.md)
 - [agents/openai.yaml](skills/fitness-video-production/agents/openai.yaml)
 - [references/commands.md](skills/fitness-video-production/references/commands.md)
+- [references/lesson.md](skills/fitness-video-production/references/lesson.md)
 - [references/production.md](skills/fitness-video-production/references/production.md)
 - [references/redub.md](skills/fitness-video-production/references/redub.md)
 - [references/shotlist.example.json](skills/fitness-video-production/references/shotlist.example.json)
 - [scripts/analyze.py](skills/fitness-video-production/scripts/analyze.py)
 - [scripts/fitness.py](skills/fitness-video-production/scripts/fitness.py)
+- [scripts/lesson.py](skills/fitness-video-production/scripts/lesson.py)
+- [scripts/lesson/check_player.py](skills/fitness-video-production/scripts/lesson/check_player.py)
+- [scripts/lesson/player.html](skills/fitness-video-production/scripts/lesson/player.html)
+- [scripts/lesson/scene.js](skills/fitness-video-production/scripts/lesson/scene.js)
 - [scripts/mix_slots.py](skills/fitness-video-production/scripts/mix_slots.py)
 - [scripts/plan.py](skills/fitness-video-production/scripts/plan.py)
 - [scripts/render_shots.py](skills/fitness-video-production/scripts/render_shots.py)

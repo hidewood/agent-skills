@@ -15,3 +15,11 @@ __pycache__/
 .venv/
 local/
 profile.json
+**/.state/
+*.local.*
+**/.env
+**/pricing.local.json
+workspace/harness.yml
+workspace/projects.local.json
+workspace/private/
+workspace/examples/*.local.json

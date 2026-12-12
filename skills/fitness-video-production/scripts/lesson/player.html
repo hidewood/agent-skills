@@ -1,0 +1,151 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; media-src data: blob:; img-src data:">
+<title>动作观察 · 交互课</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b1114;color:#f3f6f6;font:15px/1.55 "Microsoft YaHei",sans-serif}
+main{max-width:1360px;margin:auto;padding:22px 3vw}header,.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header{justify-content:space-between;margin-bottom:22px}h1,h2,p{margin:0}h1{font-size:23px;letter-spacing:.5px}h1:before{content:"";display:inline-block;background:#d2fc63;width:7px;height:21px;margin-right:12px;vertical-align:-2px}
+h2{font-size:16px;margin:0 0 12px}button,label{color:#dce4e6;background:#223034;border:1px solid #354448;border-radius:8px;padding:9px 13px;font:inherit;cursor:pointer}
+button:hover,label:hover{border-color:#bce759}button:disabled{opacity:.5;cursor:default}button.on,#play{background:#d2fc63;color:#10191d;border-color:transparent}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 308px;gap:22px}canvas{display:block;width:100%;border-radius:12px;cursor:pointer}
+.tall canvas{width:min(100%,43vh);margin:auto}.screen{position:relative;background:#040809;border-radius:12px;overflow:hidden}
+#hint{position:absolute;bottom:8%;max-width:90%;left:50%;transform:translateX(-50%);padding:14px 20px;border-radius:12px;width:440px;background:#081618f2;border:1px solid #b9db6c;cursor:pointer;pointer-events:auto}
+aside{background:#121c20;border-radius:12px;padding:20px}input{accent-color:#d2fc63;cursor:pointer}#seek{width:100%;margin:18px 0;height:6px}
+#chapters button{width:100%;text-align:left;display:flex;gap:14px;align-items:center;margin:8px 0}
+#chapters button span,#time{font-family:monospace;font-size:14px}
+#time{color:#bacbcc;margin-left:auto}#tips{min-height:112px;color:#bfced1;margin:14px 0}
+details{margin-top:20px;border-top:1px solid #374447;padding-top:15px}summary{cursor:pointer;color:#d2fc63}
+small{color:#9bb3b9;display:block;margin:14px 0}input[type=file]{display:none}
+#editTools{display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:center}#message{color:#d2fc63}
+@media(max-width:880px){.grid{grid-template-columns:1fr}main{padding:14px}button,label{padding:8px 10px}#tips{min-height:0}#hint{font-size:13px}h1{font-size:19px}.tall canvas{width:min(100%,46vh)}}
+</style>
+<main>
+<header><h1 id="title"></h1><div class="row"><button id="aspect">切到竖屏</button><button id="marks" class="on">显示圈注</button></div></header>
+<div class="grid"><section><div class="screen" id="screen"><video id="video" playsinline preload="auto" hidden></video>
+<canvas id="view" aria-label="互动视频，点击标记可暂停查看提示"></canvas><div id="hint" hidden></div></div>
+<input id="seek" type="range" min="0" step="1" value="0" aria-label="按帧定位">
+<div class="row"><button id="play">播放</button><button id="back">上一帧</button><button id="next">下一帧</button>
+<button id="speed">1×</button><button id="repeat">循环本段</button><span id="time"></span></div>
+<small>点画面可播放或暂停。点圈或虚线可停下看解释。空格播放，左右键逐帧查看。</small></section>
+<aside><h2>动作分段</h2><div id="chapters"></div><p id="tips"></p>
+<div class="row"><button id="slow">半速回看本段</button></div>
+<details><summary>编辑标记</summary><small>进入编辑后，在画面中拖动圈心或虚线端点，自动添加当前帧关键点。遮挡期间不编辑。导出 JSON 后可重新生成两种画幅。</small>
+<div id="editTools"><button id="edit">开始编辑</button><button id="undo">撤销</button><button id="save">导出标记</button><label>载入标记<input type="file" id="load" accept="application/json"></label></div>
+<small id="message"></small></details></aside></div>
+</main>
+<script>
+let spec=/*SPEC*/;
+const $=id=>document.getElementById(id), v=$('video'),cv=$('view'), seek=$('seek');
+/*SCENE*/
+let layout=innerWidth<650?'tall':'wide',marks=true,loop=null,editing=false,drag=null,current=0,undo=[];
+const rawFrame=()=>Math.max(0,Math.min(spec.frames-1,Math.floor(v.currentTime*spec.fps+.001)));
+const time=f=>pad(Math.floor(f/spec.fps/60))+':'+pad(Math.floor(f/spec.fps)%60)+'.'+pad(Math.floor(f%spec.fps*100/spec.fps));
+const selected=()=>eventAt(current)||spec.events[Math.max(0,spec.events.findLastIndex(e=>e.start<=current))];
+function chapterButtons(){
+  $('chapters').replaceChildren();
+  spec.events.forEach((e,i)=>{
+    let b=document.createElement('button'),s=document.createElement('span');
+    s.textContent=time(e.start);b.append(s,document.createTextNode(e.label));
+    b.onclick=()=>{loop=null;go(e.start+Math.min(8,e.end-e.start-1))};
+    $('chapters').append(b)
+  })
+}
+function refresh(){
+  paint(cv,v,current,layout,marks);
+  const ev=selected();$('tips').textContent=ev.tip;seek.value=current;
+  $('time').textContent=time(current)+' / '+time(spec.frames)+' · '+(current+1)+'f';
+  Array.from($('chapters').children).forEach((b,i)=>b.classList.toggle('on',spec.events[i]===ev));
+  $('repeat').classList.toggle('on',!!loop);$('speed').textContent=v.playbackRate+'×';
+  $('play').textContent=v.paused?'播放':'暂停';$('screen').classList.toggle('tall',layout==='tall');
+  $('aspect').textContent=layout==='wide'?'切到竖屏':'切到横屏';
+  $('marks').classList.toggle('on',marks);$('edit').classList.toggle('on',editing);
+  $('edit').textContent=editing?'完成编辑':'开始编辑';cv.style.touchAction=editing?'none':'auto';
+  $('undo').disabled=!undo.length
+}
+function go(f,resume=false){
+  $('hint').hidden=true;
+  if(!resume)v.pause();
+  current=Math.max(0,Math.min(spec.frames-1,f));v.currentTime=(current+.15)/spec.fps;
+  if(resume)v.play().catch(err=>$('tips').textContent=err.message);
+}
+function play(){
+  $('hint').hidden=true;
+  if(v.paused){editing=false;if(v.ended||current===spec.frames-1)go(loop?.start||0,true);else v.play()}
+  else v.pause()
+}
+function tick(){
+  if(!v.seeking&&!v.paused && loop && rawFrame()>=loop.end){go(loop.start,true)}
+  else if(!v.seeking && !v.paused && current!==rawFrame()){current=rawFrame();refresh()}
+  requestAnimationFrame(tick)
+}
+v.onended=()=>{if(loop)go(loop.start,true);else{current=spec.frames-1;refresh()}};
+v.onplay=v.onpause=v.onratechange=()=>{if(v.readyState>=2)refresh()};
+v.onseeked=()=>{current=rawFrame();refresh()};
+v.onloadeddata=()=>{refresh();window.lessonReady=true;requestAnimationFrame(tick)};
+v.onerror=()=>{$('tips').textContent='无法解码视频，请使用支持 H.264 的浏览器。'};
+$('play').onclick=play;$('next').onclick=()=>go(current+1);$('back').onclick=()=>go(current-1);
+$('speed').onclick=()=>{v.playbackRate=v.playbackRate===1?.5:v.playbackRate===.5?.75:1};
+$('slow').onclick=()=>{editing=false;loop=null;v.playbackRate=.5;go(selected().start,true)};
+$('repeat').onclick=()=>{loop=loop?null:selected();if(loop)go(loop.start,true);refresh()};
+$('aspect').onclick=()=>{layout=layout==='wide'?'tall':'wide';refresh()};
+$('marks').onclick=()=>{marks=!marks;$('hint').hidden=true;refresh()};
+$('hint').onclick=()=>{$('hint').hidden=true};
+seek.max=spec.frames-1;seek.oninput=()=>{loop=null;go(+seek.value)};
+window.onkeydown=ev=>{
+ if(ev.target.matches('input,button,summary'))return;
+ if(['ArrowLeft','ArrowRight',' '].includes(ev.key)){ev.preventDefault();if(ev.key===' ')play();else go(current+(ev.key==='ArrowLeft'?-1:1))}
+};
+function xy(ev){
+ const r=cv.getBoundingClientRect(),p=project(current,layout);
+ return [p.x+(ev.clientX-r.left)*cv.width/r.width/p.scale,p.y+((ev.clientY-r.top)*cv.height/r.height-p.top)/p.scale]
+}
+function distance(x,y,a){
+ let [u,v,w=u,z=v]=a,dx=w-u,dy=z-v,t=Math.min(1,Math.max(0,((x-u)*dx+(y-v)*dy)/(dx*dx+dy*dy||1)));
+ return Math.hypot(x-u-t*dx,y-v-t*dy)
+}
+cv.onpointerdown=ev=>{
+ const e=eventAt(current),[x,y]=xy(ev);
+ if(!marks||hidden(e,current)){if(!editing)play();return}
+ const a=position(e,current);
+ if(distance(x,y,a)>(e.kind==='ring'?e.radius*1.3:26)){if(!editing)play();return}
+ v.pause();
+ if(!editing){$('hint').textContent=e.tip;$('hint').hidden=false;return}
+ cv.setPointerCapture(ev.pointerId);
+ undo.push(JSON.stringify(spec.events));if(undo.length>40)undo.shift();
+ const j=a.length===4&&Math.hypot(x-a[2],y-a[3])<Math.hypot(x-a[0],y-a[1])?2:0;
+ drag={e,a,j,dx:x-a[j],dy:y-a[j+1],f:current}
+};
+cv.onpointermove=ev=>{
+ if(!drag)return;
+ const [x,y]=xy(ev),{e,a,j,dx,dy,f}=drag;
+ a[j]=Math.max(0,Math.min(spec.width-1,Math.round(x-dx)));
+ a[j+1]=Math.max(0,Math.min(spec.height-1,Math.round(y-dy)));
+ e.keys=e.keys.filter(k=>k[0]!==f);e.keys.push([f,...a]);e.keys.sort((a,b)=>a[0]-b[0]);
+ $('message').textContent='已调整第 '+(f+1)+' 帧';refresh()
+};
+cv.onlostpointercapture=cv.onpointerup=cv.onpointercancel=()=>{drag=null};
+$('edit').onclick=()=>{editing=!editing;marks=true;loop=null;v.pause();$('hint').hidden=true;refresh()};
+$('undo').onclick=()=>{if(undo.length){spec.events=JSON.parse(undo.pop());loop=null;refresh()}};
+$('save').onclick=()=>{
+ const link=document.createElement('a');link.download='marks.json';
+ link.href=URL.createObjectURL(new Blob([JSON.stringify(spec,null,2)],{type:'application/json'}));
+ link.click();setTimeout(()=>URL.revokeObjectURL(link.href),2000)
+};
+const shape=e=>JSON.stringify({...e,keys:null});
+$('load').onchange=async ev=>{
+ try{
+   const f=ev.target.files[0];if(!f||f.size>2000000)throw Error();
+   const d=JSON.parse(await f.text());
+   if(d.frames!==spec.frames||d.events.length!==spec.events.length)throw Error();
+   d.events.forEach((e,i)=>{
+     if(shape(e)!==shape(spec.events[i])||!Array.isArray(e.keys)||!e.keys.length)throw Error();
+     e.keys.forEach((k,j)=>{
+       if(!Array.isArray(k)||k.length!==(e.kind==='ring'?3:5)||!Number.isInteger(k[0])||k[0]<e.start||k[0]>=e.end||
+          (j&&k[0]<=e.keys[j-1][0])||k.slice(1).some((u,j)=>!Number.isFinite(u)||u<0||u>=(j%2?spec.height:spec.width)))throw Error()
+     })
+   });v.pause();loop=null;undo.push(JSON.stringify(spec.events));spec.events=d.events;refresh();$('message').textContent='已载入更新后的坐标'
+ }catch{$('message').textContent='请载入当前视频导出的有效标记'}
+};
+$('title').textContent=spec.title+' · 动作观察';chapterButtons();v.src='data:video/mp4;base64,/*VIDEO*/';
+</script></html>
