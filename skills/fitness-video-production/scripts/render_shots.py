@@ -253,7 +253,10 @@ def main():
         check(next(x for x in streams if x["codec_type"]=="video")["nb_frames"]==str(n),"成片帧数错误")
         check(abs(float(next(x for x in streams if x["codec_type"]=="audio")["duration"])-n/30)<.002,
               "成片音轨时长偏离")
-        dest.rename(out)
+        if os.name == "nt":
+            dest.rename(out)
+        else:
+            os.link(dest, out)
     print(out)
 
 

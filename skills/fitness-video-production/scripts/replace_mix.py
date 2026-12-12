@@ -57,7 +57,11 @@ def replace(video, mix, output):
                 or abs(seconds(out_v)-video_duration) > 0.001 or abs(seconds(out_a)-video_duration) >= frame):
             raise ValueError("Output failed picture identity or duration verification")
         # Create atomically; a simultaneous export to this name cannot overwrite the winner.
-        os.link(target, output)
+        if os.name == "nt":
+            # Windows rename is atomic and fails if the destination exists.
+            target.rename(output)
+        else:
+            os.link(target, output)
     print(f"{output} | {picture.get('nb_frames', '?')} frames | video SHA-256 verified")
 
 def main():
