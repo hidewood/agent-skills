@@ -42,24 +42,25 @@
 <details>
 <summary>论文改稿核对 · 改稿核对 / 论文校对 / 论文数字 / 引用保真</summary>
 
+- [SKILL.md](skills/academic-review/SKILL.md)
 - [agents/openai.yaml](skills/academic-review/agents/openai.yaml)
 - [scripts/compare.py](skills/academic-review/scripts/compare.py)
-- [SKILL.md](skills/academic-review/SKILL.md)
 
 </details>
 
 <details>
 <summary>博客发布 · 博客 / 发布 / 建站 / 笔记发布</summary>
 
+- [SKILL.md](skills/blog-publish/SKILL.md)
 - [agents/openai.yaml](skills/blog-publish/agents/openai.yaml)
 - [scripts/preview.py](skills/blog-publish/scripts/preview.py)
-- [SKILL.md](skills/blog-publish/SKILL.md)
 
 </details>
 
 <details>
 <summary>健身视频剪辑 · 剪辑 / 健身 / 上斜卧推 / 讲解视频</summary>
 
+- [SKILL.md](skills/fitness-video-production/SKILL.md)
 - [agents/openai.yaml](skills/fitness-video-production/agents/openai.yaml)
 - [references/commands.md](skills/fitness-video-production/references/commands.md)
 - [references/production.md](skills/fitness-video-production/references/production.md)
@@ -71,45 +72,44 @@
 - [scripts/plan.py](skills/fitness-video-production/scripts/plan.py)
 - [scripts/render_shots.py](skills/fitness-video-production/scripts/render_shots.py)
 - [scripts/replace_mix.py](skills/fitness-video-production/scripts/replace_mix.py)
-- [SKILL.md](skills/fitness-video-production/SKILL.md)
 
 </details>
 
 <details>
 <summary>Obsidian 笔记 · 笔记 / 知识库 / 附件 / 双链</summary>
 
+- [SKILL.md](skills/obsidian-notes/SKILL.md)
 - [agents/openai.yaml](skills/obsidian-notes/agents/openai.yaml)
 - [scripts/inspect_note.py](skills/obsidian-notes/scripts/inspect_note.py)
-- [SKILL.md](skills/obsidian-notes/SKILL.md)
 
 </details>
 
 <details>
 <summary>技能查找 · 技能 / 目录 / 名字 / 查找</summary>
 
+- [SKILL.md](skills/shared-skill-index/SKILL.md)
 - [agents/openai.yaml](skills/shared-skill-index/agents/openai.yaml)
 - [names.json](skills/shared-skill-index/names.json)
 - [scripts/catalog.py](skills/shared-skill-index/scripts/catalog.py)
-- [SKILL.md](skills/shared-skill-index/SKILL.md)
 
 </details>
 
 <details>
 <summary>技能评测 · 检查技能 / 评测 / 体检 / 评估</summary>
 
+- [SKILL.md](skills/skill-auditor/SKILL.md)
 - [agents/openai.yaml](skills/skill-auditor/agents/openai.yaml)
 - [scripts/audit.py](skills/skill-auditor/scripts/audit.py)
-- [SKILL.md](skills/skill-auditor/SKILL.md)
 
 </details>
 
 <details>
 <summary>旁白配音 · 音色 / 旁白 / 换声 / 配音</summary>
 
+- [SKILL.md](skills/voice-production/SKILL.md)
 - [agents/openai.yaml](skills/voice-production/agents/openai.yaml)
 - [references/usage.md](skills/voice-production/references/usage.md)
 - [scripts/voice.py](skills/voice-production/scripts/voice.py)
-- [SKILL.md](skills/voice-production/SKILL.md)
 
 </details>
 

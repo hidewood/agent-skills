@@ -12,9 +12,9 @@
       "数据一致性"
     ],
     "files": [
+      "SKILL.md",
       "agents/openai.yaml",
-      "scripts/compare.py",
-      "SKILL.md"
+      "scripts/compare.py"
     ]
   },
   {
@@ -31,9 +31,9 @@
       "blog"
     ],
     "files": [
+      "SKILL.md",
       "agents/openai.yaml",
-      "scripts/preview.py",
-      "SKILL.md"
+      "scripts/preview.py"
     ]
   },
   {
@@ -53,6 +53,7 @@
       "换声"
     ],
     "files": [
+      "SKILL.md",
       "agents/openai.yaml",
       "references/commands.md",
       "references/production.md",
@@ -63,8 +64,7 @@
       "scripts/mix_slots.py",
       "scripts/plan.py",
       "scripts/render_shots.py",
-      "scripts/replace_mix.py",
-      "SKILL.md"
+      "scripts/replace_mix.py"
     ]
   },
   {
@@ -81,9 +81,9 @@
       "obsidian"
     ],
     "files": [
+      "SKILL.md",
       "agents/openai.yaml",
-      "scripts/inspect_note.py",
-      "SKILL.md"
+      "scripts/inspect_note.py"
     ]
   },
   {
@@ -102,10 +102,10 @@
       "skills"
     ],
     "files": [
+      "SKILL.md",
       "agents/openai.yaml",
       "names.json",
-      "scripts/catalog.py",
-      "SKILL.md"
+      "scripts/catalog.py"
     ]
   },
   {
@@ -123,9 +123,9 @@
       "benchmark"
     ],
     "files": [
+      "SKILL.md",
       "agents/openai.yaml",
-      "scripts/audit.py",
-      "SKILL.md"
+      "scripts/audit.py"
     ]
   },
   {
@@ -145,10 +145,10 @@
       "人声"
     ],
     "files": [
+      "SKILL.md",
       "agents/openai.yaml",
       "references/usage.md",
-      "scripts/voice.py",
-      "SKILL.md"
+      "scripts/voice.py"
     ]
   }
 ]
