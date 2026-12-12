@@ -1,0 +1,16 @@
+{
+  "fps": 30,
+  "sampleRate": 48000,
+  "title": "动作示范",
+  "profiles": {"wide": [1280,720], "tall": [720,1280]},
+  "assets": {"camera": "demo.mp4", "bed": "music.wav"},
+  "evidence": {"take": "本地已核对的起始姿势"},
+  "bgm": {"asset": "bed", "inOffsetUs": 0, "gainDb": -15},
+  "shots": [{
+    "id": "intro", "source": "camera", "inOffsetUs": 0, "startFrame": 0, "durationFrames": 90,
+    "voice": {"mode": "sync", "source": "camera", "inOffsetUs": 0},
+    "transition": "cut", "evidenceIds": ["take"], "captionMode": "source",
+    "burnedCaptionBand": [0.74,0.84], "captions": [], "sfx": [],
+    "overlays": [{"kind": "point", "from": 0, "to": 90, "text": "看起始位置", "evidenceId": "take"}]
+  }]
+}
