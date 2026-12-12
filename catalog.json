@@ -1,0 +1,154 @@
+[
+  {
+    "id": "academic-review",
+    "title": "论文改稿核对",
+    "category": "学术",
+    "description": "核对论文两版稿件的数字、单位、DOI 与引用键，定位润色后丢失或新增的证据。需要一份原稿和一份改稿。",
+    "aliases": [
+      "改稿核对",
+      "论文校对",
+      "论文数字",
+      "引用保真",
+      "数据一致性"
+    ],
+    "files": [
+      "agents/openai.yaml",
+      "scripts/compare.py",
+      "SKILL.md"
+    ]
+  },
+  {
+    "id": "blog-publish",
+    "title": "博客发布",
+    "category": "知识",
+    "description": "按现有导出器将选定的 Obsidian 笔记发布到静态博客，检查资源、预览差异、验证部署。",
+    "aliases": [
+      "博客",
+      "发布",
+      "建站",
+      "笔记发布",
+      "网站",
+      "blog"
+    ],
+    "files": [
+      "agents/openai.yaml",
+      "scripts/preview.py",
+      "SKILL.md"
+    ]
+  },
+  {
+    "id": "fitness-video-production",
+    "title": "健身视频剪辑",
+    "category": "视频",
+    "description": "从健身原片和参考片剪出有同期声、解说与动作要点的横竖版视频，或为已有成片更换配音。",
+    "aliases": [
+      "剪辑",
+      "健身",
+      "上斜卧推",
+      "讲解视频",
+      "横竖屏",
+      "动作拆解",
+      "fitness",
+      "字幕",
+      "换声"
+    ],
+    "files": [
+      "agents/openai.yaml",
+      "references/commands.md",
+      "references/production.md",
+      "references/redub.md",
+      "references/shotlist.example.json",
+      "scripts/analyze.py",
+      "scripts/fitness.py",
+      "scripts/mix_slots.py",
+      "scripts/plan.py",
+      "scripts/render_shots.py",
+      "scripts/replace_mix.py",
+      "SKILL.md"
+    ]
+  },
+  {
+    "id": "obsidian-notes",
+    "title": "Obsidian 笔记",
+    "category": "知识",
+    "description": "将已确认的笔记和附件写入 Obsidian 库，按库内约定选模板、路由、查重，或只读巡检近期变化。",
+    "aliases": [
+      "笔记",
+      "知识库",
+      "附件",
+      "双链",
+      "记笔记",
+      "obsidian"
+    ],
+    "files": [
+      "agents/openai.yaml",
+      "scripts/inspect_note.py",
+      "SKILL.md"
+    ]
+  },
+  {
+    "id": "shared-skill-index",
+    "title": "技能查找",
+    "category": "管理",
+    "description": "在本机共享库中按关键词查找项目 skill、嵌套参考或插件自带 skill，并定位其来源和运行依赖。",
+    "aliases": [
+      "技能",
+      "目录",
+      "名字",
+      "查找",
+      "重名",
+      "索引",
+      "搜索",
+      "skills"
+    ],
+    "files": [
+      "agents/openai.yaml",
+      "names.json",
+      "scripts/catalog.py",
+      "SKILL.md"
+    ]
+  },
+  {
+    "id": "skill-auditor",
+    "title": "技能评测",
+    "category": "管理",
+    "description": "检查共享 skill 的名称、描述、重复项、相对链接和脚本语法，运行行为回归检查并比较两版任务的成功率、耗时与 token。",
+    "aliases": [
+      "检查技能",
+      "评测",
+      "体检",
+      "评估",
+      "审计",
+      "测试",
+      "benchmark"
+    ],
+    "files": [
+      "agents/openai.yaml",
+      "scripts/audit.py",
+      "SKILL.md"
+    ]
+  },
+  {
+    "id": "voice-production",
+    "title": "旁白配音",
+    "category": "视频",
+    "description": "从已授权干声创建本地音色，按文稿或指定的旁白时间槽合成中文配音。已有视频的混音与封装交给 fitness-video-production。",
+    "aliases": [
+      "音色",
+      "旁白",
+      "换声",
+      "配音",
+      "干声",
+      "声音克隆",
+      "TTS",
+      "解说",
+      "人声"
+    ],
+    "files": [
+      "agents/openai.yaml",
+      "references/usage.md",
+      "scripts/voice.py",
+      "SKILL.md"
+    ]
+  }
+]

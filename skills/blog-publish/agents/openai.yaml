@@ -1,0 +1,3 @@
+interface:
+  display_name: "博客发布"
+  short_description: "预览所选笔记及公开资源，检查暂存范围和博客发布结果"

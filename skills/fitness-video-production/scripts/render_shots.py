@@ -123,10 +123,16 @@ def render_shot(doc, s, dims, info, assets, folder, number):
     label(d,(42,30),doc["title"],30,"white",w-64)
     has_detail = any(e["kind"]=="detail" for e in s["overlays"])
     if guide:
-        label(d,panel_label,"示范顺序",23,"#ffca50",280)
+        if guide.get("title") and not has_detail:
+            panel_label = (658,177) if wide else (42,932)
+        label(d,panel_label,guide.get("title","示范顺序"),23,"#ffca50",280)
         gx,gy = (668,460) if wide else (357,963)
         gw = (w-gx-22)
         row_h = 59 if wide else 64
+        if guide.get("title") and not has_detail:
+            gx,gy = panel_label[0],panel_label[1]+32
+            gw = w-gx-42
+            row_h = 86 if wide else 68
         for index,line in enumerate(guide["steps"]):
             active=index==guide["active"]
             y=gy+row_h*index
@@ -195,10 +201,15 @@ def render_shot(doc, s, dims, info, assets, folder, number):
           "同期声样本数错误")
 
 
-def mix(doc, assets, frames, folder, target):
+def mix(doc, assets, frames, folder, target, master=None):
     clips=folder/"clips.txt"
     clips.write_text("".join(f"file '{i}.mov'\nduration {s['durationFrames']/30:.9f}\n"
                              for i,s in enumerate(doc["shots"])),"ascii")
+    if master:
+        run(["ffmpeg", "-v", "error", "-nostdin", "-f", "concat", "-safe", "1",
+             "-i", str(clips), "-i", str(master.resolve()), "-map", "0:v:0", "-map", "1:a:0",
+             "-c", "copy", "-movflags", "+faststart", str(target)], folder)
+        return
     music=doc["bgm"]
     args=["ffmpeg","-hide_banner","-nostats","-f","concat","-safe","1","-i",str(clips),
           "-stream_loop","-1","-ss",str(music["inOffsetUs"]/1e6),"-i",str(assets[music["asset"]])]
@@ -236,6 +247,7 @@ def main():
     parser.add_argument("shotlist",type=Path)
     parser.add_argument("profile",choices=["wide","tall"])
     parser.add_argument("output",type=Path)
+    parser.add_argument("--master", type=Path, help="Reuse an aligned AAC master from another layout")
     opt=parser.parse_args()
     doc=json.loads(opt.shotlist.read_text("utf-8-sig"))
     root=opt.shotlist.resolve().parent
@@ -248,7 +260,7 @@ def main():
         for i,s in enumerate(doc["shots"]):
             render_shot(doc,s,doc["profiles"][opt.profile],info,assets,folder,i)
         dest=folder/"result.mp4"
-        mix(doc,assets,n,folder,dest)
+        mix(doc,assets,n,folder,dest,opt.master)
         streams=probe(dest)["streams"]
         check(next(x for x in streams if x["codec_type"]=="video")["nb_frames"]==str(n),"成片帧数错误")
         check(abs(float(next(x for x in streams if x["codec_type"]=="audio")["duration"])-n/30)<.002,

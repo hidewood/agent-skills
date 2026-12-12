@@ -1,0 +1,3 @@
+interface:
+  display_name: "旁白配音"
+  short_description: "用已获授权的干声建立本地音色，按字幕时间合成中文旁白"

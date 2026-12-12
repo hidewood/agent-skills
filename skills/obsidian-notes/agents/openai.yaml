@@ -1,0 +1,3 @@
+interface:
+  display_name: "Obsidian 笔记"
+  short_description: "按知识库规则归档笔记、查重，并核对双链与本地附件引用"

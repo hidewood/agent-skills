@@ -5,6 +5,8 @@ description: 从健身原片和参考片剪出有同期声、解说与动作要�
 
 # 健身教学剪辑
 
+已有剪辑清单时运行 `python scripts/fitness.py produce shotlist.json 新目录`，同时输出两种画幅和 QA 报告。运行 `python scripts/fitness.py schema` 查命令。先读 [自动化接口](references/commands.md) 选择分析、规划、配音或混音入口。
+
 先确定任务是读参考、出新片，还是给已有成片换声。复用已有的素材索引、剪辑清单、字幕和分轨，只读本次涉及的时间段。
 
 - **读参考**：记录源时间码、谁在说话、动作关键帧、叠层变化和声音事件。区分烧录画面与独立图层。将配方差异交用户确认后再写笔记。

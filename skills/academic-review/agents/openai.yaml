@@ -1,0 +1,3 @@
+interface:
+  display_name: "论文改稿核对"
+  short_description: "对照两版论文，核对正文数字、计量单位、引用键和 DOI"

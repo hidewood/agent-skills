@@ -17,9 +17,12 @@ def link(target, entry):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="report state without writing")
+    parser.add_argument("--library", type=Path, help="also link into a local shared library")
     args = parser.parse_args()
     source = Path(__file__).resolve().parents[1] / "skills"
     roots = [Path.home() / d / "skills" for d in (".agents", ".dsh", ".claude")]
+    if args.library:
+        roots.append(args.library.resolve())
     problems = False
     for target in sorted(source.iterdir()):
         if not (target / "SKILL.md").is_file():

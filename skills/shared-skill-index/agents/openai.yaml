@@ -1,0 +1,3 @@
+interface:
+  display_name: "技能查找"
+  short_description: "用中文或英文查找技能，展开同名的不同版本和安装来源"

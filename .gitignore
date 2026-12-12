@@ -7,3 +7,11 @@ __pycache__/
 *.mp3
 *.wav
 *.onnx
+*.pt
+*.safetensors
+*.flac
+*.ogg
+*.aac
+.venv/
+local/
+profile.json

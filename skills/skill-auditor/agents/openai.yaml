@@ -1,0 +1,3 @@
+interface:
+  display_name: "技能评测"
+  short_description: "验证技能结构与脚本，比较改版前后的耗时、用量和成功率"
