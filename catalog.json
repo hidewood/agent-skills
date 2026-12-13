@@ -40,7 +40,7 @@
     "id": "fitness-video-production",
     "title": "健身视频剪辑",
     "category": "视频",
-    "description": "从健身原片剪出有同期声、解说与动作要点的横竖版视频，制作随动作移动的圈注和可点击讲解，或为已有成片更换配音。",
+    "description": "剪辑有同期声和旁白的健身视频，自动跟踪动作轨迹，制作慢放、圈注、停帧挑战与横竖版复盘，或为成片更换配音。",
     "aliases": [
       "剪辑",
       "健身",
@@ -60,16 +60,23 @@
       "references/production.md",
       "references/redub.md",
       "references/shotlist.example.json",
+      "references/studio.md",
+      "references/study.example.json",
       "scripts/analyze.py",
+      "scripts/assemble.py",
+      "scripts/episode.py",
       "scripts/fitness.py",
+      "scripts/flash_pick.py",
       "scripts/lesson.py",
       "scripts/lesson/check_player.py",
       "scripts/lesson/player.html",
       "scripts/lesson/scene.js",
+      "scripts/lesson/study.js",
       "scripts/mix_slots.py",
       "scripts/plan.py",
       "scripts/render_shots.py",
-      "scripts/replace_mix.py"
+      "scripts/replace_mix.py",
+      "scripts/studio.py"
     ]
   },
   {

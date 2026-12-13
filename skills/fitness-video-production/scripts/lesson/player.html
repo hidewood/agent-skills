@@ -28,7 +28,7 @@ small{color:#9bb3b9;display:block;margin:14px 0}input[type=file]{display:none}
 <div class="row"><button id="play">播放</button><button id="back">上一帧</button><button id="next">下一帧</button>
 <button id="speed">1×</button><button id="repeat">循环本段</button><span id="time"></span></div>
 <small>点画面可播放或暂停。点圈或虚线可停下看解释。空格播放，左右键逐帧查看。</small></section>
-<aside><h2>动作分段</h2><div id="chapters"></div><p id="tips"></p>
+<aside><div id="quiz" hidden><button class="on" id="startTest">挑战一次 · 看准时暂停</button><p id="score" aria-live="polite"></p></div><h2>动作分段</h2><div id="chapters"></div><p id="tips"></p>
 <div class="row"><button id="slow">半速回看本段</button></div>
 <details><summary>编辑标记</summary><small>进入编辑后，在画面中拖动圈心或虚线端点，自动添加当前帧关键点。遮挡期间不编辑。导出 JSON 后可重新生成两种画幅。</small>
 <div id="editTools"><button id="edit">开始编辑</button><button id="undo">撤销</button><button id="save">导出标记</button><label>载入标记<input type="file" id="load" accept="application/json"></label></div>
@@ -45,7 +45,9 @@ const selected=()=>eventAt(current)||spec.events[Math.max(0,spec.events.findLast
 function chapterButtons(){
   $('chapters').replaceChildren();
   spec.events.forEach((e,i)=>{
+    if(spec.study&&!['open','sync','locate','turn','pair','limit','test','answer'].includes(e.mode))return;
     let b=document.createElement('button'),s=document.createElement('span');
+    b.dataset.event=i;
     s.textContent=time(e.start);b.append(s,document.createTextNode(e.label));
     b.onclick=()=>{loop=null;go(e.start+Math.min(8,e.end-e.start-1))};
     $('chapters').append(b)
@@ -55,7 +57,7 @@ function refresh(){
   paint(cv,v,current,layout,marks);
   const ev=selected();$('tips').textContent=ev.tip;seek.value=current;
   $('time').textContent=time(current)+' / '+time(spec.frames)+' · '+(current+1)+'f';
-  Array.from($('chapters').children).forEach((b,i)=>b.classList.toggle('on',spec.events[i]===ev));
+  Array.from($('chapters').children).forEach(b=>b.classList.toggle('on',spec.events[+b.dataset.event]===ev));
   $('repeat').classList.toggle('on',!!loop);$('speed').textContent=v.playbackRate+'×';
   $('play').textContent=v.paused?'播放':'暂停';$('screen').classList.toggle('tall',layout==='tall');
   $('aspect').textContent=layout==='wide'?'切到竖屏':'切到横屏';
@@ -80,7 +82,16 @@ function tick(){
   requestAnimationFrame(tick)
 }
 v.onended=()=>{if(loop)go(loop.start,true);else{current=spec.frames-1;refresh()}};
-v.onplay=v.onpause=v.onratechange=()=>{if(v.readyState>=2)refresh()};
+v.onplay=v.onratechange=()=>{if(v.readyState>=2)refresh()};
+v.onpause=()=>{
+  if(v.readyState>=2)refresh();
+  const e=eventAt(rawFrame());
+  if(!v.seeking&&e&&e.mode==='test'){
+    const [a,b]=e.window, f=rawFrame();
+    $('score').textContent=a<=f&&f<=b?'命中折返区间！':f<a?'早了 '+(a-f)+' 帧，等它再往下一点。':'晚了 '+(f-b)+' 帧，已经开始回收。';
+    $('hint').textContent=$('score').textContent;$('hint').hidden=false
+  }
+};
 v.onseeked=()=>{current=rawFrame();refresh()};
 v.onloadeddata=()=>{refresh();window.lessonReady=true;requestAnimationFrame(tick)};
 v.onerror=()=>{$('tips').textContent='无法解码视频，请使用支持 H.264 的浏览器。'};
@@ -147,5 +158,14 @@ $('load').onchange=async ev=>{
    });v.pause();loop=null;undo.push(JSON.stringify(spec.events));spec.events=d.events;refresh();$('message').textContent='已载入更新后的坐标'
  }catch{$('message').textContent='请载入当前视频导出的有效标记'}
 };
+if(spec.study){
+ $('quiz').hidden=false;
+ $('score').style.cssText='margin:12px 0;color:#64f9d4';
+ $('startTest').onclick=()=>{
+   const e=spec.events.find(e=>e.mode==='test');editing=false;loop=null;v.playbackRate=1;
+   $('score').textContent='回放只有两秒多。点击画面暂停，对照轨迹。';
+   go(e.start,true)
+ }
+}
 $('title').textContent=spec.title+' · 动作观察';chapterButtons();v.src='data:video/mp4;base64,/*VIDEO*/';
 </script></html>

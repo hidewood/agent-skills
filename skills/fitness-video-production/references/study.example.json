@@ -1,0 +1,208 @@
+{
+  "title": "转体卷腹",
+  "series": "动作复盘",
+  "episode": "01",
+  "credit": "素材 · 请填来源",
+  "take": "take.mp4",
+  "track": "pose.json",
+  "evidence": "evidence.json",
+  "speech": "spoken.json",
+  "chapters": [
+    {
+      "mode": "open",
+      "line": 0,
+      "start": 78,
+      "duration": 124,
+      "speed": 1,
+      "label": "转体卷腹",
+      "note": "一遍看动作，一遍找折返",
+      "tip": "先自己找一次折返点，再打开轨迹核对。",
+      "delay": 5,
+      "hold": 0,
+      "parts": [
+        "这次转体卷腹",
+        "你能看出他在哪一刻开始往回收吗？"
+      ]
+    },
+    {
+      "mode": "watch",
+      "line": 1,
+      "start": 178,
+      "duration": 80,
+      "speed": 1,
+      "label": "先看原速",
+      "note": "看完再做判断",
+      "tip": "先不看辅助线，观察躯干的移动。",
+      "delay": 5,
+      "hold": 0
+    },
+    {
+      "mode": "intro",
+      "line": 2,
+      "start": 140,
+      "duration": 43,
+      "speed": 1,
+      "label": "听原话",
+      "note": "留意否定词",
+      "tip": "留意原话里的否定词。",
+      "delay": 5,
+      "hold": 0
+    },
+    {
+      "mode": "sync",
+      "line": -1,
+      "start": 183,
+      "duration": 63,
+      "speed": 1,
+      "label": "听原话",
+      "note": "这一遍示范的下放提示",
+      "tip": "请从原片核对短语和上下文。",
+      "delay": 5,
+      "hold": 0
+    },
+    {
+      "mode": "slow",
+      "line": 3,
+      "start": 90,
+      "duration": 80,
+      "speed": 0.5,
+      "label": "放慢一半",
+      "note": "回看双肩的位置变化",
+      "tip": "此处以半速回看，原话片段保持原速。",
+      "delay": 5,
+      "hold": 0
+    },
+    {
+      "mode": "locate",
+      "line": 4,
+      "start": 85,
+      "duration": 108,
+      "speed": 0.5,
+      "label": "找参照点",
+      "note": "亮点表示两肩的中间位置",
+      "tip": "两肩估计位置的中点，只用于标记画面上的运动。",
+      "delay": 5,
+      "hold": 0,
+      "parts": [
+        "盯住亮点",
+        "它标的是两边肩膀的中间位置"
+      ]
+    },
+    {
+      "mode": "down",
+      "line": 5,
+      "start": 186,
+      "duration": 76,
+      "speed": 0.5,
+      "label": "下放",
+      "note": "观察亮点相对虚线的高度",
+      "tip": "图中亮点表示两肩的中间位置。",
+      "delay": 16,
+      "hold": 0
+    },
+    {
+      "mode": "turn",
+      "line": 6,
+      "start": 224,
+      "duration": 82,
+      "speed": 0.5,
+      "label": "折返",
+      "note": "橙色区域对应画面最低点附近",
+      "tip": "最低点附近有连续几帧相近。这里标记一个小范围，而非唯一标准姿势。",
+      "delay": 4,
+      "hold": 24
+    },
+    {
+      "mode": "split",
+      "line": 7,
+      "start": 186,
+      "duration": 52,
+      "speed": 0.75,
+      "label": "两帧对照",
+      "note": "看两条虚线的高度差",
+      "tip": "对比相同机位的两个位置。",
+      "delay": 5,
+      "hold": 0
+    },
+    {
+      "mode": "pair",
+      "line": 8,
+      "start": 224,
+      "duration": 89,
+      "speed": 0,
+      "label": "两帧对照",
+      "note": "同一机位，同一次动作",
+      "tip": "同一段示范的两帧，画面位置仅作参照。",
+      "delay": 5,
+      "hold": 0
+    },
+    {
+      "mode": "limit",
+      "line": 9,
+      "start": 194,
+      "duration": 116,
+      "speed": 0.5,
+      "label": "别误读轨迹",
+      "note": "画面只能记录位置变化",
+      "tip": "视频轨迹只描述位置，无法证明哪块肌肉在用力。",
+      "delay": 5,
+      "hold": 0,
+      "parts": [
+        "这条线只能帮你看清动作",
+        "不能告诉你哪块肌肉在发力"
+      ]
+    },
+    {
+      "mode": "hide",
+      "line": 10,
+      "start": 74,
+      "duration": 72,
+      "speed": 1,
+      "label": "关掉标记",
+      "note": "这一遍不显示辅助线",
+      "tip": "接下来有一次原速回放。",
+      "delay": 5,
+      "hold": 0
+    },
+    {
+      "mode": "prompt",
+      "line": 11,
+      "start": 97,
+      "duration": 88,
+      "speed": 1,
+      "label": "停帧挑战",
+      "note": "下一段只有两秒多",
+      "tip": "开始后直接点击画面，或按空格暂停。",
+      "delay": 5,
+      "hold": 0,
+      "parts": [
+        "在你觉得他要回收的时候",
+        "按下暂停"
+      ]
+    },
+    {
+      "mode": "test",
+      "line": -2,
+      "start": 186,
+      "duration": 67,
+      "speed": 1,
+      "label": "停帧挑战",
+      "note": "观察何时开始往回收",
+      "tip": "看亮点从向下变成向上的时刻。",
+      "delay": 5,
+      "hold": 0
+    },
+    {
+      "mode": "answer",
+      "line": 12,
+      "start": 224,
+      "duration": 72,
+      "speed": 0.5,
+      "label": "回看答案",
+      "note": "对照虚线，再回看一次",
+      "tip": "答题判定按这段示范的画面位置，不是训练标准。",
+      "delay": 6,
+      "hold": 20
+    }
+  ]
+}

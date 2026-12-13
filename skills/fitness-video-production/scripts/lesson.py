@@ -62,6 +62,8 @@ def pack(src,doc,target):
         raise ValueError("Video geometry, length or frame rate does not match markers")
     # Only package a prepared local lesson clip. No remote resources.
     js=(ASSETS/'scene.js').read_text('utf8')
+    if doc.get('study'):
+        js=js.split("function project(")[0]+(ASSETS/'study.js').read_text('utf8')
     body=(ASSETS/'player.html').read_text('utf8')
     body=body.replace('/*SCENE*/',js).replace('/*VIDEO*/',base64.b64encode(src.read_bytes()).decode())
     body=body.replace('/*SPEC*/',json.dumps(doc,allow_nan=False).replace('<',r'\u003c'))
@@ -84,6 +86,8 @@ def render(folder,src,doc):
         page=browser.new_page()
         page.goto((folder/'index.html').resolve().as_uri())
         page.wait_for_function("window.lessonReady === true",timeout=18000)
+        if doc.get('study'):
+            page.evaluate("async()=>{await Promise.all(posters.map(p=>p.decode()));window.hq=true}")
         page.evaluate("""() => {
           window.exportFrame = async n => {
             const a = new Promise(ok=>v.addEventListener('seeked',ok,{once:true}));
@@ -118,7 +122,14 @@ def render(folder,src,doc):
         for mode,p in jobs.items():
             if p.returncode:
                 raise RuntimeError("Encoder failed")
-            report[mode]=verify(folder/(mode+'.mp4'),doc['frames'],mode)
+            path=folder/(mode+'.mp4')
+            report[mode]=verify(path,doc['frames'],None if doc.get('study') else mode)
+            if doc.get('study'):
+                dims=subprocess.check_output(['ffprobe','-v','error','-select_streams','v:0','-show_entries',
+                    'stream=width,height','-of','csv=s=x:p=0',str(path)],text=True).strip()
+                if dims!=dict(wide='1920x1080',tall='1080x1920')[mode]:
+                    raise ValueError('Unexpected delivery dimensions')
+                report[mode]['resolution']=dims
         source_hash=subprocess.check_output(['ffmpeg','-v','error','-i',str(src),'-map','0:a:0','-c','copy',
             '-f','hash','-hash','sha256','-'],text=True).strip()
         if any(v['audio']!=source_hash for v in report.values()):
