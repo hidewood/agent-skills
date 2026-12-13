@@ -15,13 +15,14 @@
 
 <!-- SKILLS:BEGIN -->
 
-**7 个可安装技能** · Codex · DeepSeek Harness · Claude Code
+**8 个可安装技能** · Codex · DeepSeek Harness · Claude Code
 
 ### 视频
 
 技能与调用名 | 什么时候用 | 包含内容
 --- | --- | ---
 **[健身视频剪辑](skills/fitness-video-production/SKILL.md)**<br><code>fitness-video-production</code> | 剪辑有同期声和旁白的健身视频，自动跟踪动作轨迹，制作慢放、圈注、停帧挑战与横竖版复盘，或为成片更换配音。 | [15 个脚本](skills/fitness-video-production/scripts/)<br>[7 个参考](skills/fitness-video-production/references/)
+**[讲解编排](skills/lesson-planner/SKILL.md)**<br><code>lesson-planner</code> | 把长讲解拆成时长可调的短课，筛选带时间码的证据，安排动作演示与复盘，按营养标签计算实际摄入量。适用于健身、饮食分析和其他有可核对依据的教学视频。 | [7 个脚本](skills/lesson-planner/scripts/)<br>[2 个参考](skills/lesson-planner/references/)
 **[旁白配音](skills/voice-production/SKILL.md)**<br><code>voice-production</code> | 从已授权干声创建本地音色，按文稿或指定的旁白时间槽合成中文配音。已有视频的混音与封装交给 fitness-video-production。 | [1 个脚本](skills/voice-production/scripts/)<br>[1 个参考](skills/voice-production/references/)
 
 ### 知识
@@ -93,6 +94,25 @@
 - [scripts/render_shots.py](skills/fitness-video-production/scripts/render_shots.py)
 - [scripts/replace_mix.py](skills/fitness-video-production/scripts/replace_mix.py)
 - [scripts/studio.py](skills/fitness-video-production/scripts/studio.py)
+
+</details>
+
+<details>
+<summary>讲解编排 · 长片压缩 / 饮食分析 / 讲解时长 / 教学视频</summary>
+
+- [SKILL.md](skills/lesson-planner/SKILL.md)
+- [agents/openai.yaml](skills/lesson-planner/agents/openai.yaml)
+- [examples/day.json](skills/lesson-planner/examples/day.json)
+- [examples/labels.json](skills/lesson-planner/examples/labels.json)
+- [references/contract.md](skills/lesson-planner/references/contract.md)
+- [references/domains.md](skills/lesson-planner/references/domains.md)
+- [scripts/day_log.py](skills/lesson-planner/scripts/day_log.py)
+- [scripts/desk.html](skills/lesson-planner/scripts/desk.html)
+- [scripts/index_transcript.py](skills/lesson-planner/scripts/index_transcript.py)
+- [scripts/lesson_plan.py](skills/lesson-planner/scripts/lesson_plan.py)
+- [scripts/measure.py](skills/lesson-planner/scripts/measure.py)
+- [scripts/recut.py](skills/lesson-planner/scripts/recut.py)
+- [scripts/visibility.py](skills/lesson-planner/scripts/visibility.py)
 
 </details>
 

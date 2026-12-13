@@ -2,6 +2,15 @@
   "skills": {
     "root": "..",
     "actions": {
+      "lesson": {
+        "description": "按时长编排已审阅的营养标签算例，核对摄入量",
+        "skill": "lesson-planner",
+        "options": {"seconds": {"type": "integer", "min": 1, "max": 600}},
+        "argv": ["{python}", "-X", "utf8", "skills/lesson-planner/scripts/lesson_plan.py", "skills/lesson-planner/examples/labels.json", "--seconds", "{seconds}"],
+        "watch": ["skills/lesson-planner/scripts/lesson_plan.py","skills/lesson-planner/examples/labels.json"],
+        "timeout": 15,
+        "json": true
+      },
       "audit": {
         "description": "检查共享技能目录和脚本",
         "skill": "skill-auditor",

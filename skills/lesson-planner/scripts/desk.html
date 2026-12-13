@@ -1,0 +1,127 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>讲解编排 · 剪辑台</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;background:#f7f6ee;color:#153c31;max-width:1200px;padding:24px;font:16px/1.6 system-ui,"Microsoft YaHei",sans-serif}
+h1{font-size:clamp(30px,4vw,52px);line-height:1.2;margin:12px 0 20px;letter-spacing:-1px}h2{font-size:24px;margin:0 0 16px}p{margin:8px 0 16px}small,.muted{color:#557268;font-size:14px}
+header{border-bottom:1px solid #bec9bf;padding:10px 0;display:flex;align-items:center;justify-content:space-between;font-weight:bold;letter-spacing:.08em}
+button,select,a.btn,.file{background:#e5ede5;color:#164737;font:inherit;font-size:15px;font-weight:650;border:0;border-radius:12px;padding:10px 15px;text-decoration:none;cursor:pointer;display:inline-block}
+button:hover,a.btn:hover,.file:hover{background:#d1e6b8}button:disabled{opacity:.4;cursor:default}button.primary,.active{background:#095445;color:white}button.primary:hover{background:#113e32}nav,.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}
+.layout{display:grid;grid-template-columns: minmax(320px,0.86fr) minmax(380px,1.4fr);gap:20px;align-items:start}
+section,aside{background:#fffefa;border:1px solid #e1e6dc;border-radius:24px;padding:24px}
+aside{background:#163a34;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;color:#fff}
+video{width:100%;max-height:64vh;background:#0d2422;border-radius:12px}
+input{accent-color:#08795e}input[type=range]{width:100%;cursor:pointer}input[type=checkbox]{width:18px;height:18px}
+label.item{display:grid;grid-template-columns:25px 100px 1fr auto;align-items:center;gap:7px;padding:9px 0;border-bottom:1px solid #dee5d9;font-size:14px}
+.item button{text-align:left;padding:6px 9px;font-size:14px}
+#strip{display:flex;gap:2px;margin:16px 0}#strip button{padding:9px 0;font-size:13px;background:#d4e9c4;border-radius:6px;overflow:hidden;white-space:nowrap}
+#strip button:nth-child(odd){background:#145c4c;color:white}strong{font-size:26px;color:#07594c}
+#files{margin:20px 0}.metric{border-radius:16px;background:#ecf3dc;padding:12px 18px}
+[hidden]{display:none!important} @media(max-width:800px){body{padding:14px}.layout{display:flex;flex-direction:column}section,aside{width:100%;padding:14px}video{max-height:50vh}label.item{grid-template-columns:22px 76px 1fr auto;gap:3px}header{font-size:13px}}
+</style>
+<header><span>讲解编排　/　剪辑台</span><small>本机预览　·　30 FPS</small></header>
+<nav id="tabs"></nav>
+<main id="editor">
+<h1>这一版，留下哪些镜头？</h1>
+<div class="row" id="files"><label class="file">选择母版视频<input id="movie" type="file" accept="video/*" hidden></label>
+<label class="file">导入事件表<input id="data" type="file" accept=".json" hidden></label>
+<span class="muted" id="note">选择配套的母版 MP4 和带 events 的时间线 JSON</span></div>
+<div class="layout">
+<aside><video id="v" controls playsinline preload="metadata"></video><div class="row"><button id="prev">− 1 帧</button><span id="clock">0.00 s</span><button id="next">+ 1 帧</button></div></aside>
+<section><h2>时长预算　<span id="budget"></span></h2><input type="range" aria-label="时长上限" min="1" max="60" id="secs" value="25" disabled>
+<div id="limits" class="row"></div><div class="metric" id="metric" aria-live="polite">等待事件表</div>
+<div id="strip"></div><div id="list"></div>
+<p class="muted">拖动上限会重新选段。锁定项保留必要条件。点章节定位，勾选可选项调整内容。预览会跳过省略段，母版内的进度条保持原样。</p>
+<div class="row"><button class="primary" id="preview" disabled>连播所选</button><button id="save" disabled>导出计划 JSON</button></div>
+</section></div>
+</main>
+<script>
+'use strict'
+const $=id=>document.getElementById(id),v=$('v'),slider=$('secs')
+let events=[],chosen=new Set(),playCuts=false,currentPlan,videoURL
+function button(parent,name,handler){
+ const a=document.createElement('button');a.textContent=name;a.onclick=handler;$(parent).append(a);return a
+}
+function seek(f){playCuts=false;v.pause();v.currentTime=Math.max(0,f/30)}
+$('prev').onclick=()=>seek(Math.round(v.currentTime*30)-1)
+$('next').onclick=()=>seek(Math.round(v.currentTime*30)+1)
+function init(d){
+ if(d.fps!==30||!Array.isArray(d.events)||!d.events.length||d.events.length>80||
+ new Set(d.events.map(x=>x.id)).size!==d.events.length||d.events.some((e,i)=>
+ !Number.isInteger(e.frames)||e.frames<=0||e.end-e.start!==e.frames||e.start!==(i?d.events[i-1].end:0)||
+ typeof e.id!=='string'||typeof e.required!=='boolean'||!Number.isInteger(e.value)||e.value<=0||
+ typeof e.text!=='string'||typeof e.source!=='string')||d.events.at(-1).end!==d.frames||d.frames>18000)
+ throw Error('检查 30 fps 母版、完整事件、优先分和来源')
+ events=d.events;slider.disabled=false;slider.max=Math.ceil(d.frames/30);slider.value=slider.max
+ $('limits').replaceChildren()
+ for(const t of [...new Set([12,16,22,30,60,+slider.max])].sort((a,b)=>a-b))if(t<=+slider.max)
+ button('limits',t+' 秒',()=>{slider.value=t;choose()})
+ $('note').textContent=events.length+' 个事件 · 仅在本机处理'
+ choose()
+}
+function choose(){
+ let states=new Map([[0,{score:0,ids:[]}]])
+ for(const e of events){
+   const next=e.required?new Map():new Map(states)
+   for(const [k,s] of states){
+     const n=k+e.frames, score=s.score+e.value
+     if(n<=slider.value*30&&(!next.has(n)||next.get(n).score<score))
+      next.set(n,{score,ids:s.ids.concat(e.id)})
+   } states=next
+ }
+ chosen=new Set([...states.entries()].sort((a,b)=>b[1].score-a[1].score||a[0]-b[0])[0]?.[1].ids||[])
+ for(const e of events)if(e.required)chosen.add(e.id)
+ draw()
+}
+function draw(){
+ v.pause();playCuts=false
+ $('budget').textContent=slider.value+' 秒'
+ $('list').replaceChildren();$('strip').replaceChildren()
+ let f=0,shots=[]
+ events.forEach((e,i)=>{
+   const on=chosen.has(e.id),row=document.createElement('label'),cb=document.createElement('input')
+   row.className='item';cb.type='checkbox';cb.disabled=e.required;cb.checked=on
+   cb.onchange=()=>{if(cb.checked)chosen.add(e.id);else chosen.delete(e.id);draw()}
+   const title=document.createElement('button');title.textContent=e.id;title.title=e.source
+   title.onclick=ev=>{ev.preventDefault();seek(e.start)}
+   const detail=document.createElement('span');detail.textContent=e.text
+   const length=document.createElement('small');length.textContent=(e.frames/30).toFixed(1)+'s'
+   row.append(cb,title,detail,length);$('list').append(row)
+   if(!on)return
+   const btn=button('strip',e.id,()=>seek(e.start))
+   btn.style.flex=e.frames+' 0 0';btn.title=e.source
+   shots.push({...e,start:f,end:f+e.frames});f+=e.frames
+ })
+ const cap=slider.value*30,good=f>0&&f<=cap
+ $('metric').textContent=!f?'请至少保留一个事件':good?
+  '选中 '+shots.length+' 段　·　'+(f/30).toFixed(2)+' 秒　·　'+f+' 帧':
+  '还需 '+((f-cap)/30).toFixed(2)+' 秒。可增加预算、取消选段或另拆一期。'
+ $('preview').disabled=$('save').disabled=!good
+ currentPlan=good?{status:'planned',fps:30,frames:f,budget_frames:cap,shots,
+ deferred:events.filter(e=>!chosen.has(e.id)).map(e=>e.id)}:null
+}
+slider.oninput=choose
+$('save').onclick=()=>{
+ if(!currentPlan)return
+ const a=document.createElement('a')
+ a.href=URL.createObjectURL(new Blob([JSON.stringify(currentPlan,null,2)],{type:'application/json'}))
+ a.download='plan.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
+}
+$('movie').onchange=e=>{if(videoURL)URL.revokeObjectURL(videoURL);videoURL=URL.createObjectURL(e.target.files[0]);v.src=videoURL}
+$('data').onchange=async e=>{try{init(JSON.parse((await e.target.files[0].text()).replace(/^\uFEFF/,'')))}
+catch(err){$('note').textContent=err.message;events=[];draw();slider.disabled=true;$('limits').replaceChildren()}}
+$('preview').onclick=()=>{
+ if(!v.duration||Math.abs(v.duration-events.at(-1).end/30)>.06){$('note').textContent='请先核对配套的母版和时长';return}
+ v.currentTime=events.find(e=>chosen.has(e.id)).start/30;playCuts=true;v.play()
+}
+function tick(){
+ $('clock').textContent=v.currentTime.toFixed(2)+' s'
+ if(playCuts&&!v.paused&&!v.seeking){
+  const f=Math.floor(30*v.currentTime),n=events.find(e=>chosen.has(e.id)&&e.end>f)
+  if(!n){v.pause();playCuts=false}else if(n.start>f)v.currentTime=n.start/30
+ }
+ requestAnimationFrame(tick)
+}
+tick()
+</script>
+<!-- EXTRA -->
+</html>

@@ -1,0 +1,167 @@
+{
+  "budget_frames": 900,
+  "concepts": [
+    {
+      "id": "question",
+      "required": true,
+      "protect": [],
+      "variants": [
+        {
+          "source": "模拟标签 A、B",
+          "text": "两盒酸奶，吃完哪盒蛋白质更多？",
+          "frames": 100,
+          "value": 6,
+          "reviewed": true
+        }
+      ]
+    },
+    {
+      "id": "basis",
+      "required": true,
+      "protect": [
+        "模拟",
+        "每100克"
+      ],
+      "variants": [
+        {
+          "source": "模拟标签 A、B",
+          "text": "模拟标签每100克分别标3.2克和4克。",
+          "frames": 135,
+          "value": 4,
+          "reviewed": true
+        }
+      ]
+    },
+    {
+      "id": "check",
+      "required": false,
+      "protect": [],
+      "variants": [
+        {
+          "source": "模拟标签 A、B",
+          "text": "两盒一样大吗？",
+          "frames": 76,
+          "value": 2,
+          "reviewed": true
+        }
+      ]
+    },
+    {
+      "id": "whole",
+      "required": true,
+      "protect": [
+        "250克",
+        "150克"
+      ],
+      "variants": [
+        {
+          "source": "按食用量换算",
+          "text": "甲250克有8克，乙150克有6克。",
+          "frames": 137,
+          "value": 6,
+          "reviewed": true
+        },
+        {
+          "source": "按食用量换算",
+          "text": "甲250克，3.2乘2.5是8克。乙150克，4乘1.5是6克。",
+          "frames": 250,
+          "value": 9,
+          "reviewed": true
+        }
+      ]
+    },
+    {
+      "id": "change",
+      "required": false,
+      "protect": [
+        "半盒",
+        "整盒"
+      ],
+      "variants": [
+        {
+          "source": "按食用量换算",
+          "text": "甲只吃半盒就有4克，比整盒乙少2克。",
+          "frames": 148,
+          "value": 6,
+          "reviewed": true
+        }
+      ]
+    },
+    {
+      "id": "limit",
+      "required": true,
+      "protect": [
+        "只比较蛋白质"
+      ],
+      "variants": [
+        {
+          "source": "模拟标签 A、B",
+          "text": "这里只比较蛋白质。",
+          "frames": 69,
+          "value": 4,
+          "reviewed": true
+        },
+        {
+          "source": "模拟标签 A、B",
+          "text": "这里只比较蛋白质，搭配一餐还要看其他食物。",
+          "frames": 135,
+          "value": 6,
+          "reviewed": true
+        }
+      ]
+    }
+  ],
+  "meals": {
+    "甲整盒": [
+      {
+        "name": "酸奶甲",
+        "source": "模拟标签，非商品数据",
+        "label": {
+          "protein_g": 3.2,
+          "quantity": 100,
+          "unit": "g",
+          "state": "as_sold"
+        },
+        "eaten": {
+          "quantity": 250,
+          "unit": "g",
+          "state": "as_sold"
+        }
+      }
+    ],
+    "乙整盒": [
+      {
+        "name": "酸奶乙",
+        "source": "模拟标签，非商品数据",
+        "label": {
+          "protein_g": 4,
+          "quantity": 100,
+          "unit": "g",
+          "state": "as_sold"
+        },
+        "eaten": {
+          "quantity": 150,
+          "unit": "g",
+          "state": "as_sold"
+        }
+      }
+    ],
+    "甲半盒": [
+      {
+        "name": "酸奶甲",
+        "source": "模拟标签，非商品数据",
+        "label": {
+          "protein_g": 3.2,
+          "quantity": 100,
+          "unit": "g",
+          "state": "as_sold"
+        },
+        "eaten": {
+          "quantity": 125,
+          "unit": "g",
+          "state": "as_sold"
+        }
+      }
+    ]
+  }
+}

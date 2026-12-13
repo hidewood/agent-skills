@@ -1,0 +1,15 @@
+{
+  "id": "lesson-labels-01",
+  "project": "skills",
+  "goal": "生成模拟营养标签示例的 25 秒内讲解计划",
+  "acceptance": "预算不超 750 帧，甲整盒 8 克、乙整盒 6 克、甲半盒 4 克",
+  "steps": [
+    {
+      "id": "budget",
+      "action": "lesson",
+      "options": {
+        "seconds": 25
+      }
+    }
+  ]
+}

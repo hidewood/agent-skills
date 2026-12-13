@@ -1,0 +1,45 @@
+{
+  "早餐": [
+    {
+      "name": "甲（模拟）",
+      "source": "模拟标签，非商品数据",
+      "label": {
+        "protein_g": 3.2,
+        "quantity": 100,
+        "unit": "g",
+        "state": "as_sold",
+        "carb_g": 7,
+        "fat_g": 3,
+        "energy_kJ": 290,
+        "sodium_mg": 55
+      },
+      "eaten": {
+        "quantity": 125,
+        "unit": "g",
+        "state": "as_sold"
+      }
+    }
+  ],
+  "午餐": [],
+  "晚餐": [],
+  "加餐": [
+    {
+      "name": "乙（模拟）",
+      "source": "模拟标签，非商品数据",
+      "label": {
+        "protein_g": 4,
+        "quantity": 100,
+        "unit": "g",
+        "state": "as_sold",
+        "carb_g": 6,
+        "fat_g": 2.5,
+        "energy_kJ": 264
+      },
+      "eaten": {
+        "quantity": 150,
+        "unit": "g",
+        "state": "as_sold"
+      }
+    }
+  ]
+}

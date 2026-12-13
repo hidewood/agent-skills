@@ -1,0 +1,3 @@
+interface:
+  display_name: "讲解编排"
+  short_description: "为教学视频分配时长、复核动作证据和按营养标签计算实际摄入量"

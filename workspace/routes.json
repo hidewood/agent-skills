@@ -1,5 +1,9 @@
 {
   "skills": {
+    "lesson": {
+      "actions": ["lesson"],
+      "why": "只计算登记的标签示例和时长，人工复核分镜"
+    },
     "check": {
       "actions": [
         "audit",

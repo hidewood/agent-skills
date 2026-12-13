@@ -80,6 +80,36 @@
     ]
   },
   {
+    "id": "lesson-planner",
+    "title": "讲解编排",
+    "category": "视频",
+    "description": "把长讲解拆成时长可调的短课，筛选带时间码的证据，安排动作演示与复盘，按营养标签计算实际摄入量。适用于健身、饮食分析和其他有可核对依据的教学视频。",
+    "aliases": [
+      "长片压缩",
+      "饮食分析",
+      "讲解时长",
+      "教学视频",
+      "营养标签",
+      "内容取舍",
+      "课时"
+    ],
+    "files": [
+      "SKILL.md",
+      "agents/openai.yaml",
+      "examples/day.json",
+      "examples/labels.json",
+      "references/contract.md",
+      "references/domains.md",
+      "scripts/day_log.py",
+      "scripts/desk.html",
+      "scripts/index_transcript.py",
+      "scripts/lesson_plan.py",
+      "scripts/measure.py",
+      "scripts/recut.py",
+      "scripts/visibility.py"
+    ]
+  },
+  {
     "id": "obsidian-notes",
     "title": "Obsidian 笔记",
     "category": "知识",
