@@ -1,0 +1,21 @@
+{
+  "id": "doc-lens-01",
+  "project": "doc-lens",
+  "goal": "离线检索分页文本并显示引用",
+  "acceptance": "支持中文、英文大小写、空输入、重复词、页号边界。页面不访问网络。",
+  "suite": "node",
+  "tasks": [
+    {
+      "id": "search",
+      "file": "src/search.js",
+      "kind": "code",
+      "instruction": "Write one pure JavaScript function named findPages(pages, query). pages is an array of strings. Trim query. Empty query returns []. Otherwise return the 1-based page numbers containing the query as a case-insensitive substring, in original order, each at most once. No imports, exports, markdown or other code. Return JSON with one string key content."
+    },
+    {
+      "id": "citation",
+      "file": "src/citation.js",
+      "kind": "data",
+      "instruction": "Write one pure JavaScript function named citePage(n). For a positive integer n return \"p. \" followed by n. Otherwise return the empty string. No exports, imports, comments or other code. Return JSON with one key content containing the source."
+    }
+  ]
+}

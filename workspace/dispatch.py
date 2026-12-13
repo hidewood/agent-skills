@@ -10,6 +10,8 @@ import subprocess
 import sys
 import time
 import uuid
+import threading
+from concurrent.futures import ThreadPoolExecutor,wait,FIRST_COMPLETED
 
 from filelock import FileLock, Timeout
 from pydantic import ValidationError
@@ -20,6 +22,7 @@ from runner import execute, Cancelled, NO_WINDOW
 
 STATE = ROOT/'.state'
 RUNNING = {'queued','waiting','running'}
+_write_lock = threading.RLock()
 
 
 def timestamp():
@@ -37,6 +40,11 @@ def get(job):
 
 
 def save(doc):
+    with _write_lock:
+        _save(doc)
+
+
+def _save(doc):
     doc['updated'] = timestamp()
     base = directory(doc['plan']['id'])
     tmp = base/('write-'+uuid.uuid4().hex+'.tmp')
@@ -71,6 +79,7 @@ def preview(plan):
     project, key = validate(plan)
     return dict(project=plan.project, id=plan.id, signature=key,
         ordered=[s.id for s in plan.ordered()],
+        parallelism=plan.parallelism,resources={s.id:resource(project,plan.model_dump(),s) for s in plan.steps},
         model_calls=[dict(step=s.id,client=s.action,requested=requested(s.action),
                          characters=len(s.instruction)) for s in plan.steps if s.action in ENGINES],
         checks=[s.action for s in plan.steps if s.action in project['actions']])
@@ -146,6 +155,15 @@ def explain(exc):
     return type(exc).__name__
 
 
+def resource(project,plan,step):
+    if step.action in ENGINES:
+        return ('client-'+step.action if project.get('parallel_clients')
+                and plan.get('parallelism',1)>1 else 'models')
+    spec=project['actions'][step.action]
+    default='cpu-'+plan['project']
+    return spec.get('resource', default+'-'+step.id if spec.get('parallel_safe') else default)
+
+
 def perform(doc, project, step, cancelled):
     records = doc['history'][step.id]
     if records and records[-1]['status']=='passed':
@@ -154,29 +172,61 @@ def perform(doc, project, step, cancelled):
         raise Cancelled()
     needs = {k:item(doc,k) for k in step.needs}
     job = doc['plan']['id']
-    spec = project['actions'].get(step.action,{})
-    resource = 'models' if step.action in ENGINES else spec.get('resource', 'cpu-'+doc['plan']['project'])
-    with acquire('resource-'+resource,cancelled):
+    lock = resource(project,doc['plan'],step)
+    with acquire('resource-'+lock,cancelled):
         if cancelled():
             raise Cancelled()
         relative = f'{step.id}/attempt-{len(records)+1}'
         folder = directory(job)/relative
         entry = dict(status='running', started=timestamp(), folder=relative)
-        records.append(entry)
-        doc['status'] = 'running'
-        save(doc)
+        with _write_lock:
+            records.append(entry)
+            doc['status'] = 'running'
+            save(doc)
         start = time.monotonic()
+        final={}
         try:
             folder.mkdir(parents=True, exist_ok=False)
-            execute(project,step,folder,needs,cancelled,entry)
-            entry['status'] = 'passed'
+            execute(project,step,folder,needs,cancelled,final)
+            final['status'] = 'passed'
         except BaseException as exc:
-            entry['status'] = 'cancelled' if isinstance(exc, (Cancelled,KeyboardInterrupt)) else 'failed'
-            entry['error'] = explain(exc)
+            final['status'] = 'cancelled' if isinstance(exc, (Cancelled,KeyboardInterrupt)) else 'failed'
+            final['error'] = explain(exc)
             raise
         finally:
-            entry['seconds'] = round(time.monotonic()-start,3)
-            save(doc)
+            with _write_lock:
+                entry.update(final,seconds=round(time.monotonic()-start,3))
+                save(doc)
+
+
+def schedule(doc,project,plan,cancelled):
+    """Admit ready nodes only. A fault stops new admissions, not unrelated in-flight work."""
+    todo=plan.ordered()
+    if plan.parallelism==1:
+        for step in todo:
+            perform(doc,project,step,cancelled)
+        return
+    done={key for key,h in doc['history'].items() if h and h[-1]['status']=='passed'}
+    todo=[step for step in todo if step.id not in done]
+    busy={}
+    with ThreadPoolExecutor(plan.parallelism) as pool:
+        while todo or busy:
+            if cancelled():
+                raise Cancelled()
+            locks={pair[1] for pair in busy.values()}
+            for step in list(todo):
+                if len(busy)>=plan.parallelism: break
+                key=resource(project,doc['plan'],step)
+                if key in locks or not set(step.needs)<=done: continue
+                future=pool.submit(perform,doc,project,step,cancelled)
+                busy[future]=(step.id,key)
+                locks.add(key)
+                todo.remove(step)
+            if not busy:
+                raise ValueError('No runnable steps')
+            for future in wait(busy,return_when=FIRST_COMPLETED).done:
+                future.result()
+                done.add(busy.pop(future)[0])
 
 
 def worker(job):
@@ -194,8 +244,7 @@ def worker(job):
                 if doc['key'] != key:
                     raise ValueError("Action or watched input changed; use a new id")
                 check_saved(doc)
-                for step in plan.ordered():
-                    perform(doc, project, step, cancelled)
+                schedule(doc,project,plan,cancelled)
                 if cancelled():
                     raise Cancelled()
                 check_saved(doc)
@@ -223,7 +272,7 @@ def launch(job, background):
     return summary(get(job))
 
 
-def submit(plan, background=False):
+def submit(plan, background=False, enqueue=False):
     _,key = validate(plan)
     job = plan.id
     path = directory(job)
@@ -236,10 +285,10 @@ def submit(plan, background=False):
             check_saved(doc)
             return summary(doc)
         path.mkdir(parents=True,exist_ok=True)
-        doc = dict(plan=plan.model_dump(),key=key,status='queued',created=timestamp(),
+        doc = dict(plan=plan.model_dump(),key=key,status='queued',created=timestamp(),inbox=enqueue,
                    history={s.id:[] for s in plan.steps})
         save(doc)
-    return launch(job,background)
+    return summary(doc) if enqueue else launch(job,background)
 
 
 def resume(job, retry_models=False, background=False):

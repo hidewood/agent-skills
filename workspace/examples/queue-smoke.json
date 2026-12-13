@@ -1,0 +1,17 @@
+{
+  "id": "queue-check-01",
+  "project": "engineering",
+  "goal": "后台跨终端队列验收",
+  "acceptance": "本地计算通过，棒料切割 5 件，余量 88 mm",
+  "steps": [
+    {
+      "id": "capacity",
+      "action": "stock",
+      "options": {
+        "length_mm": 6000,
+        "piece_mm": 1180,
+        "gap_mm": 3
+      }
+    }
+  ]
+}

@@ -52,7 +52,7 @@ class Extensions(unittest.TestCase):
         folder=self.root/'new-sample'
         folder.mkdir()
         (folder/'SKILL.md').write_text('---\nname: new-sample\ndescription: test-unique-string\n---\n')
-        with patch.dict(os.environ,{'DISPATCH_SKILL_ROOTS':str(self.root)}):
+        with patch('insights.os.environ',dict(os.environ,DISPATCH_SKILL_ROOTS=str(self.root))):
             matches=info.discover('test-unique-string')
             self.assertEqual(len(matches),1)
             self.assertEqual(matches[0]['actions'],[])

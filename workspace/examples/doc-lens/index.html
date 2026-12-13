@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';script-src 'self' 'unsafe-inline';base-uri 'none';form-action 'none'">
+<title>页间 · 本地文档检索</title>
+<style>
+*{box-sizing:border-box}body{background:#f4f4ec;color:#143932;font:16px/1.8 system-ui,"Microsoft YaHei",sans-serif;margin:0 auto;max-width:1100px;padding:32px}
+header,.line{display:flex;align-items:center;justify-content:space-between;gap:10px}header{border-bottom:1px solid #ced7c7;padding:0 0 16px}header b{font-size:24px}
+small,p{color:#5c7066}h1{font-size:clamp(30px,4.6vw,56px);letter-spacing:-1px;line-height:1.2;margin:44px 0 16px}
+main{display:grid;grid-template-columns:.95fr 1.05fr;gap:16px;margin:28px 0}section{padding:24px;border-radius:20px;background:white;border:1px solid #e2e5db}textarea,input,button{font:inherit;color:inherit;border:0;border-radius:12px;padding:12px 15px}
+input,textarea{width:100%;min-width:0;background:#f0f4f0}textarea{height:320px;resize:vertical;margin:16px 0}
+button{background:#075445;color:white;white-space:nowrap;cursor:pointer}button:hover{background:#207465}
+article{padding:15px 0;border-top:1px solid #e1e9df;overflow-wrap:anywhere;white-space:pre-wrap}
+article b{display:inline-block;padding:1px 12px;margin:0 8px 6px 0;background:#e0efbd;border-radius:12px}
+@media(max-width:760px){main{grid-template-columns:1fr}body,section{padding:15px}textarea{height:190px}}
+</style>
+<header><b>▥　页间</b><small>离线工具　/　文档检索</small></header>
+<h1>这句话，在哪一页？</h1>
+<p>粘贴分页文本，按关键词定位原文。数据仅保留在当前页面。</p>
+<main><section><div class="line"><b>原文</b><small>独立一行的 --- 表示换页</small></div>
+<textarea aria-label="原文" id="pages">第一步，先写清项目的目标和验收条件。
+---
+两个开发任务分别在独立的工作树修改文件，并行交付修改。
+---
+主控先检查差异，再运行测试。完成验收后，交付本地版本。</textarea>
+<small>这里提供三页示例文本，你可以直接替换。</small>
+</section><section><div class="line"><input aria-label="检索词" id="q" value="验收"><button id="search">查找</button></div>
+<p id="count" aria-live="polite"></p><div id="results"></div></section></main>
+<script src="src/search.js"></script><script src="src/citation.js"></script>
+<script>
+const el=id=>document.getElementById(id)
+function update(){
+ if(typeof findPages!=='function'||typeof citePage!=='function'){
+  el('count').textContent='开发模板已就绪。请先完成任务卡中的检索和页码函数。'
+  return
+ }
+ const pages=el('pages').value.split(/^[ \t]*---[ \t]*$/m)
+ const hits=findPages(pages,el('q').value)
+ el('count').textContent=el('q').value.trim()?'匹配 '+hits.length+' 页，共 '+pages.length+' 页':'请输入关键词'
+ el('results').replaceChildren()
+ for(const i of hits){
+  const article=document.createElement('article'),tag=document.createElement('b')
+  tag.textContent=citePage(i);article.append(tag,pages[i-1].trim());el('results').append(article)
+ }
+}
+el('search').onclick=update
+el('q').oninput=el('pages').oninput=update
+update()
+</script></html>

@@ -1,4 +1,4 @@
-"""One bounded child at a time. No shell interpolation of job content."""
+"""Bounded child process per step. No shell interpolation of job content."""
 import json
 import os
 from pathlib import Path

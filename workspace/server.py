@@ -45,11 +45,12 @@ def dispatch_dashboard() -> dict:
 
 
 @mcp.tool()
-def dispatch_run(plan:d.Plan, execute:bool=False) -> dict:
+def dispatch_run(plan:d.Plan, execute:bool=False, enqueue:bool=False) -> dict:
     """Validate a plan. execute=true starts it asynchronously. Reuse the same id to poll without replay.
     Model instructions go to the selected external provider only if allow_model=true.
     needs orders steps. Only local actions receive dependency JSON. No implicit prompt sharing."""
-    return d.submit(plan,background=True) if execute else d.preview(plan)
+    if not execute:return d.preview(plan)
+    return d.submit(plan,background=not enqueue,enqueue=enqueue)
 
 
 @mcp.tool(annotations=read_only)

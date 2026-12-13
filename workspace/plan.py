@@ -45,6 +45,7 @@ class Plan(Strict):
     goal: str = Field(min_length=1, max_length=1000)
     acceptance: str = Field(min_length=1, max_length=1000)
     allow_model: bool = False
+    parallelism: int = Field(default=1, ge=1, le=4)
     steps: list[Step] = Field(min_length=1, max_length=24)
 
     @model_validator(mode='after')
@@ -80,7 +81,18 @@ def digest(path):
 
 def catalog():
     private = ROOT/'projects.local.json'
-    return read(private if private.exists() else ROOT/'projects.json')
+    entries = read(private if private.exists() else ROOT/'projects.json')
+    for f in (ROOT/'.state'/'projects').glob('*.json'):
+        if f.stem in entries:
+            raise ValueError('Duplicate project registration')
+        # New projects have no arbitrary command surface. The local controller
+        # creates worktrees and reviews proposed files outside the model client.
+        reg=read(f)
+        entries[f.stem]=dict(root=reg['root'],models=reg['models'],parallel_clients=True,
+            actions={'packet':dict(argv=['{python}','-I','-X','utf8','{home}/packet.py','{inputs}'],
+                                   timeout=20,parallel_safe=True,json=True,
+                                   watch=[str(ROOT/'packet.py')])})
+    return entries
 
 
 def resolve(project):
@@ -127,7 +139,12 @@ def validate(plan, projects=None):
         actions[step.action] = spec
     if 'harness' in models:
         watch['@harness'] = digest(ROOT/'harness.yml')
-    identity = [plan.model_dump(), str(base), actions, models, watch]
+    packed=plan.model_dump()
+    if plan.parallelism==1:
+        packed.pop('parallelism')  # preserve signatures of older runs
+    else:
+        packed['parallel_clients']=bool(project.get('parallel_clients'))
+    identity = [packed, str(base), actions, models, watch]
     key = hashlib.sha256(json.dumps(identity,sort_keys=True).encode()).hexdigest()
     return project, key
 

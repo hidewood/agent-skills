@@ -1,0 +1,35 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>项目工作台</title>
+<style>
+*{box-sizing:border-box}body{font:16px/1.7 system-ui,"Microsoft YaHei",sans-serif;color:#18352d;background:#f2f4ed;max-width:1100px;margin:auto;padding:32px}
+header,.line{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}header{padding:0 0 18px;border-bottom:1px solid #c9d6ce}h1{font-size:clamp(32px,5vw,56px);margin:34px 0 8px}h2{font-size:24px;margin:0}p,small{color:#587064}
+section{background:#fffefa;border:1px solid #dfe5db;border-radius:20px;margin:16px 0;padding:24px;overflow-wrap:anywhere}
+a,button{font:inherit;font-size:14px;font-weight:650;padding:9px 15px;cursor:pointer;border-radius:10px;background:#e5efde;color:#185447;text-decoration:none;border:0}a.live{background:#135948;color:white}
+code{color:#366257;font-size:14px;overflow-wrap:anywhere}.job{border-top:1px solid #e2e5de;padding-top:16px;margin-top:20px}.tag{background:#d9f6bc;padding:3px 10px;border-radius:15px;font-size:14px}
+@media(max-width:650px){body,section{padding:16px}}
+</style>
+<header><b>AgentWorkspace　 /　 本机项目</b><a id="dispatch">任务与用量</a></header>
+<h1>从项目目录开始</h1>
+<p>在 Codex 打开对应仓库，把目标、约束和验收条件发给主控。新项目先打开 Projects 文件夹。</p>
+<div id="cards"></div>
+<small>离线快照　·　执行 project.py list 刷新数据，再重新加载页面。</small>
+<script>
+const data=/*PROJECTS*/
+function add(root,tag,text,cl=''){let e=document.createElement(tag);e.className=cl;e.textContent=text;root.append(e);return e}
+document.getElementById('dispatch').href=data.dispatch
+const stages={preparing:'创建工作树',ready:'已分工',submitted:'已提交',drafts:'等待集成',handoff:'需要本地接手',review_diff:'等待审查',tested:'测试通过',test_failed:'需修复',delivered:'已交付'}
+for(const p of data.projects){
+ let s=add(document.getElementById('cards'),'section',''),line=add(s,'div','','line')
+ add(line,'h2',p.name); if(p.app)add(line,'a','打开应用','live').href=p.app
+ add(s,'p',p.goal);add(s,'code',p.root)
+ let nav=add(s,'div','','line');nav.style.marginTop='15px'
+ add(nav,'a','项目文件', '').href=p.uri+'/'
+ add(nav,'a','需求文档').href=p.uri+'/docs/requirements.md'
+ add(nav,'a','任务卡').href=p.uri+'/tasks/first.json'
+ for (const k of data.tickets.filter(t=>t.project===p.name)){
+   let row=add(s,'div','','line job');add(row,'b',k.job);add(row,'span',stages[k.status]||k.status,'tag')
+   add(s,'p',Object.entries(k.actors).map(([a,b])=>a+' → '+b).join('　 /　 '))
+   if(k.review)add(s,'small',k.review)
+ }
+}
+</script></html>
